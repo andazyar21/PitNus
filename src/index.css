@@ -1,0 +1,169 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #0e1116;
+  --surface: #151a22;
+  --surface-2: #1c232e;
+  --border: #27303f;
+  --text: #f1f4f9;
+  --text-muted: #8b95a7;
+  --chassis: #12161d;
+  --chassis-border: #283242;
+  --keycap: #202733;
+  --keycap-lip: #0c0f14;
+  --keycap-text: #eef2f7;
+  --keycap-sub: #7f8a9d;
+  --keycap-mod: #19202b;
+  --accent: #e5a03e;
+  --accent-soft: rgba(229, 160, 62, 0.14);
+  --accent-text: #0e1116;
+  --correct: #2fbf71;
+  --correct-soft: rgba(47, 191, 113, 0.14);
+  --error: #e85d5d;
+  --error-soft: rgba(232, 93, 93, 0.16);
+  --hint: #4da3ff;
+  --hint-soft: rgba(77, 163, 255, 0.16);
+  --font-display: "Vazirmatn", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Vazirmatn", "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --prompt-scale: 1;
+  --legend-scale: 1;
+}
+
+html[dir="ltr"] {
+  --font-display: "Plus Jakarta Sans", "Vazirmatn", system-ui, sans-serif;
+  --font-body: "DM Sans", "Vazirmatn", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-script {
+  font-family: "Vazirmatn", "DM Sans", system-ui, sans-serif;
+}
+
+/* Tactile mechanical keycap motion */
+.keycap {
+  background-color: var(--keycap);
+  color: var(--keycap-text);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 3px 0 0 var(--keycap-lip);
+  transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 90ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html:not(.dark) .keycap {
+  border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+.keycap-mod {
+  background-color: var(--keycap-mod);
+}
+
+.keycap-pressed {
+  transform: translateY(2.5px);
+  box-shadow: 0 0.5px 0 0 var(--keycap-lip);
+}
+
+@keyframes subtleShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+  90% { transform: translateX(2px); }
+}
+
+.animate-error-shake {
+  animation: subtleShake 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keycap,
+  .animate-error-shake {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Printable typing certificate rules */
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #printable-certificate,
+  #printable-certificate * {
+    visibility: visible !important;
+  }
+
+  #printable-certificate {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 28px !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    z-index: 99999 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
