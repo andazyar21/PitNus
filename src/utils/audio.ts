@@ -121,17 +121,26 @@ export function playCompleteChime(volume: number): void {
 }
 
 let activeAudio: HTMLAudioElement | null = null;
+let sharedAudioEl: HTMLAudioElement | null = null;
 let activeAbort: AbortController | null = null;
 let activeStateListener: ((state: 'idle' | 'loading' | 'playing') => void) | null = null;
 let activeFallbackRunId = 0;
-let cloudCooldownUntil = 0;
-let cooldownLoaded = false;
+let activeUtterances = new Set<SpeechSynthesisUtterance>();
+let fallbackStartTimer: number | null = null;
 
-const TTS_COOLDOWN_KEY = 'pitnus_tts_cooldown_v1';
 const clientSpeechCache = new Map<string, string>();
 const MAX_CLIENT_CACHE = 160;
 
-// Preload browser voices so female voices are ready on first click
+// Clear any stale cooldown key from earlier versions
+if (typeof window !== 'undefined') {
+  try {
+    localStorage.removeItem('pitnus_tts_cooldown_v1');
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+// Preload browser voices so female voices are ready for offline fallback
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   try {
     window.speechSynthesis.getVoices();
@@ -143,29 +152,28 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   }
 }
 
-function getCloudCooldownUntil(): number {
-  if (!cooldownLoaded) {
-    cooldownLoaded = true;
-    try {
-      const raw = localStorage.getItem(TTS_COOLDOWN_KEY);
-      if (raw) {
-        const parsed = Number(raw);
-        if (Number.isFinite(parsed)) cloudCooldownUntil = parsed;
-      }
-    } catch {
-      // Ignore storage errors
-    }
+// Silent 44-byte WAV used only to unlock the HTMLAudioElement inside a user click gesture
+const SILENT_WAV =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+function getSharedAudio(): HTMLAudioElement {
+  if (!sharedAudioEl) {
+    sharedAudioEl = new Audio();
+    sharedAudioEl.preload = 'auto';
   }
-  return cloudCooldownUntil;
+  return sharedAudioEl;
 }
 
-function setCloudCooldown(durationMs: number): void {
-  cloudCooldownUntil = Date.now() + Math.max(60 * 1000, durationMs);
-  cooldownLoaded = true;
+function unlockAudioElement(): void {
   try {
-    localStorage.setItem(TTS_COOLDOWN_KEY, String(cloudCooldownUntil));
+    const el = getSharedAudio();
+    el.src = SILENT_WAV;
+    const p = el.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {});
+    }
   } catch {
-    // Ignore storage errors
+    // Ignore autoplay unlock errors
   }
 }
 
@@ -189,11 +197,11 @@ function pickFemaleBrowserVoice(lang: LanguageCode): SpeechSynthesisVoice | null
 
   const targetPrefixes =
     lang === 'ku' || lang === 'bad'
-      ? ['ckb', 'ku', 'ar']
+      ? ['ckb', 'ku', 'ar', 'en']
       : lang === 'kmr'
         ? ['ku', 'tr', 'en']
         : lang === 'ar'
-          ? ['ar']
+          ? ['ar', 'en']
           : ['en'];
 
   const scoreVoice = (v: SpeechSynthesisVoice): number => {
@@ -266,50 +274,69 @@ function speakWithBrowserFallback(
   }
   const runId = ++activeFallbackRunId;
   try {
-    window.speechSynthesis.cancel();
-    const info = LETTER_INFO_MAP[text];
-    const chosen = pickFemaleBrowserVoice(lang);
-    let finalText = text;
-    let finalLang = lang === 'en' ? 'en-US' : lang === 'ar' ? 'ar-SA' : lang === 'kmr' ? 'ku' : 'ckb';
-
-    if (chosen) {
-      finalLang = chosen.lang;
-      const chosenPrefix = chosen.lang.toLowerCase();
-      if ((lang === 'ku' || lang === 'bad') && spokenKurdishName !== text) {
-        finalText = chosenPrefix.startsWith('en') && info ? info.name.en.replace(/\s*\(.*?\)\s*/g, '').trim() : spokenKurdishName;
-      }
-    } else if (info && (lang === 'ku' || lang === 'bad')) {
-      finalText = info.name.en.replace(/\s*\(.*?\)\s*/g, '').trim() || text;
-      finalLang = 'en-US';
+    const needsCancel = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    if (needsCancel) {
+      window.speechSynthesis.cancel();
     }
 
-    const chunks = splitIntoSpeechChunks(finalText);
-    let idx = 0;
-
-    const speakNext = () => {
+    const startSpeech = () => {
       if (runId !== activeFallbackRunId) return;
-      if (idx >= chunks.length) {
-        onEnd?.();
-        return;
+      const info = LETTER_INFO_MAP[text];
+      const chosen = pickFemaleBrowserVoice(lang);
+      let finalText = text;
+      let finalLang = chosen ? chosen.lang : 'en-US';
+
+      if (chosen) {
+        const chosenPrefix = chosen.lang.toLowerCase();
+        if ((lang === 'ku' || lang === 'bad') && spokenKurdishName !== text) {
+          finalText =
+            chosenPrefix.startsWith('en') && info
+              ? info.name.en.replace(/\s*\(.*?\)\s*/g, '').trim()
+              : spokenKurdishName;
+        }
+      } else if (info && (lang === 'ku' || lang === 'bad')) {
+        finalText = info.name.en.replace(/\s*\(.*?\)\s*/g, '').trim() || text;
+        finalLang = 'en-US';
       }
-      const utterance = new SpeechSynthesisUtterance(chunks[idx]);
-      idx += 1;
-      utterance.lang = finalLang;
-      if (chosen) utterance.voice = chosen;
-      utterance.rate = 0.93;
-      utterance.pitch = 1.12;
-      utterance.onend = () => {
+
+      const chunks = splitIntoSpeechChunks(finalText);
+      let idx = 0;
+
+      const speakNext = () => {
         if (runId !== activeFallbackRunId) return;
-        speakNext();
+        if (idx >= chunks.length) {
+          activeUtterances.clear();
+          onEnd?.();
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(chunks[idx]);
+        activeUtterances.add(utterance); // Retain strong reference to prevent Chrome GC cutoff
+        idx += 1;
+        utterance.lang = finalLang;
+        if (chosen) utterance.voice = chosen;
+        utterance.rate = 0.93;
+        utterance.pitch = 1.1;
+        utterance.onend = () => {
+          activeUtterances.delete(utterance);
+          if (runId !== activeFallbackRunId) return;
+          speakNext();
+        };
+        utterance.onerror = () => {
+          activeUtterances.delete(utterance);
+          if (runId !== activeFallbackRunId) return;
+          onEnd?.();
+        };
+        window.speechSynthesis.speak(utterance);
       };
-      utterance.onerror = () => {
-        if (runId !== activeFallbackRunId) return;
-        onEnd?.();
-      };
-      window.speechSynthesis.speak(utterance);
+
+      speakNext();
     };
 
-    speakNext();
+    if (needsCancel) {
+      fallbackStartTimer = window.setTimeout(startSpeech, 45);
+    } else {
+      startSpeech();
+    }
   } catch {
     if (runId === activeFallbackRunId) onEnd?.();
   }
@@ -317,13 +344,23 @@ function speakWithBrowserFallback(
 
 export function stopSpeaking(): void {
   activeFallbackRunId += 1;
+  activeUtterances.clear();
+  if (fallbackStartTimer !== null) {
+    window.clearTimeout(fallbackStartTimer);
+    fallbackStartTimer = null;
+  }
   if (activeAbort) {
     activeAbort.abort();
     activeAbort = null;
   }
   if (activeAudio) {
-    activeAudio.pause();
-    activeAudio.src = '';
+    try {
+      activeAudio.onended = null;
+      activeAudio.onerror = null;
+      activeAudio.pause();
+    } catch {
+      // Ignore pause errors
+    }
     activeAudio = null;
   }
   if (activeStateListener) {
@@ -333,7 +370,9 @@ export function stopSpeaking(): void {
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
-      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
     } catch {
       // Ignore speech cancel errors
     }
@@ -377,9 +416,8 @@ export function speakLetterOrText(
   };
 
   const playDataUrl = (dataUrl: string) => {
-    const audio = new Audio(dataUrl);
+    const audio = getSharedAudio();
     activeAudio = audio;
-    options?.onStateChange?.('playing');
     audio.onended = () => {
       if (activeAudio === audio) activeAudio = null;
       notifyDone();
@@ -388,6 +426,9 @@ export function speakLetterOrText(
       if (activeAudio === audio) activeAudio = null;
       speakWithBrowserFallback(cleaned, textToRead, lang, notifyDone);
     };
+    audio.src = dataUrl;
+    audio.currentTime = 0;
+    options?.onStateChange?.('playing');
     audio.play().catch(() => {
       if (activeAudio === audio) activeAudio = null;
       speakWithBrowserFallback(cleaned, textToRead, lang, notifyDone);
@@ -401,8 +442,13 @@ export function speakLetterOrText(
     return;
   }
 
-  // Use unlimited female browser voice for rapid keypresses or while cloud quota is cooling down
-  if (options?.preferLocal || Date.now() < getCloudCooldownUntil()) {
+  // Unlock shared HTMLAudioElement synchronously inside the user gesture before fetching
+  if (!options?.preferLocal) {
+    unlockAudioElement();
+  }
+
+  // For rapid auto-pronounce keypresses, prefer instant local voice to avoid fetch latency
+  if (options?.preferLocal) {
     options?.onStateChange?.('playing');
     speakWithBrowserFallback(cleaned, textToRead, lang, notifyDone);
     return;
@@ -424,22 +470,13 @@ export function speakLetterOrText(
   })
     .then(async (res) => {
       if (!res.ok) {
-        if (res.status === 429) {
-          setCloudCooldown(15 * 60 * 1000);
-        }
-        return { audio: null as string | null, mimeType: 'audio/wav' };
+        return { audio: null as string | null, mimeType: 'audio/mpeg' };
       }
       const data = (await res.json()) as {
         audio?: string | null;
         mimeType?: string;
-        rateLimited?: boolean;
-        retryAfterMs?: number;
       };
-      if (data.rateLimited) {
-        setCloudCooldown(data.retryAfterMs ?? 15 * 60 * 1000);
-        return { audio: null, mimeType: 'audio/wav' };
-      }
-      return { audio: data.audio ?? null, mimeType: data.mimeType || 'audio/wav' };
+      return { audio: data.audio ?? null, mimeType: data.mimeType || 'audio/mpeg' };
     })
     .then(({ audio, mimeType }) => {
       if (controller.signal.aborted) return;
@@ -464,5 +501,6 @@ export function speakLetterOrText(
       speakWithBrowserFallback(cleaned, textToRead, lang, notifyDone);
     });
 }
+
 
 

@@ -80,11 +80,127 @@ function getVoiceConfig(lang: LanguageCode, isLetter: boolean): {
   };
 }
 
-function setCacheEntry(key: string, value: string): void {
+function normalizeForFallbackTts(text: string, lang: LanguageCode): {
+  tl: string;
+  normalized: string;
+} {
+  if (lang === 'en') {
+    return { tl: 'en', normalized: text };
+  }
+  if (lang === 'ar') {
+    return { tl: 'ar', normalized: text };
+  }
+  if (lang === 'kmr') {
+    const mapped = text
+      .replace(/î/g, 'i')
+      .replace(/Î/g, 'İ')
+      .replace(/û/g, 'u')
+      .replace(/Û/g, 'U')
+      .replace(/ê/g, 'e')
+      .replace(/Ê/g, 'E')
+      .replace(/w/g, 'v')
+      .replace(/W/g, 'V')
+      .replace(/q/g, 'k')
+      .replace(/Q/g, 'K')
+      .replace(/x/g, 'h')
+      .replace(/X/g, 'H');
+    return { tl: 'tr', normalized: mapped };
+  }
+  // Sorani (ku) & Badini (bad) mapped cleanly for standard Arabic TTS voice
+  const mapped = text
+    .replace(/\u200c|\u200d/g, ' ')
+    .replace(/ک/g, 'ك')
+    .replace(/ی/g, 'ي')
+    .replace(/ێ/g, 'ي')
+    .replace(/ۆ/g, 'و')
+    .replace(/ڵ/g, 'ل')
+    .replace(/ڕ/g, 'رّ')
+    .replace(/ڤ/g, 'ف')
+    .replace(/پ/g, 'ب')
+    .replace(/چ/g, 'تش')
+    .replace(/ژ/g, 'ج')
+    .replace(/گ/g, 'ج')
+    .replace(/ئ/g, 'ا')
+    .replace(/ە(?=$|[\s،,.;:!?؟])/g, 'ه')
+    .replace(/ە/g, 'َ')
+    .replace(/،/g, ', ')
+    .replace(/؟/g, '? ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { tl: 'ar', normalized: mapped || text };
+}
+
+function splitTextForTts(text: string, maxLen = 150): string[] {
+  const cleaned = text.trim().replace(/\s+/g, ' ');
+  if (cleaned.length <= maxLen) return cleaned ? [cleaned] : [];
+  const rawParts = cleaned.split(/(?<=[.!?؟،,;:])\s+/);
+  const chunks: string[] = [];
+  let current = '';
+  for (const part of rawParts) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if ((current + ' ' + trimmed).trim().length <= maxLen) {
+      current = (current + ' ' + trimmed).trim();
+    } else {
+      if (current) chunks.push(current);
+      if (trimmed.length <= maxLen) {
+        current = trimmed;
+      } else {
+        const words = trimmed.split(/\s+/);
+        let wordBuf = '';
+        for (const w of words) {
+          if ((wordBuf + ' ' + w).trim().length <= maxLen) {
+            wordBuf = (wordBuf + ' ' + w).trim();
+          } else {
+            if (wordBuf) chunks.push(wordBuf);
+            wordBuf = w.slice(0, maxLen);
+          }
+        }
+        current = wordBuf;
+      }
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+async function fetchFallbackMp3(text: string, lang: LanguageCode): Promise<string | null> {
+  const { tl, normalized } = normalizeForFallbackTts(text, lang);
+  const chunks = splitTextForTts(normalized, 150);
+  if (!chunks.length) return null;
+
+  const buffers: Buffer[] = [];
+  for (const chunk of chunks) {
+    const url = new URL('https://translate.google.com/translate_tts');
+    url.searchParams.set('ie', 'UTF-8');
+    url.searchParams.set('client', 'tw-ob');
+    url.searchParams.set('tl', tl);
+    url.searchParams.set('q', chunk);
+
+    const resp = await fetch(url.toString(), {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        Accept: 'audio/mpeg,*/*',
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!resp.ok) {
+      return null;
+    }
+    const arr = await resp.arrayBuffer();
+    if (!arr.byteLength) return null;
+    buffers.push(Buffer.from(arr));
+  }
+  return Buffer.concat(buffers).toString('base64');
+}
+
+function setCacheEntry(key: string, value: string, mimeType: string): void {
+  const packed = `${mimeType}||${value}`;
   if (ttsCache.has(key)) {
     ttsCache.delete(key);
   }
-  ttsCache.set(key, value);
+  ttsCache.set(key, packed);
   if (ttsCache.size > MAX_CACHE_ENTRIES) {
     const oldestKey = ttsCache.keys().next().value;
     if (oldestKey !== undefined) {
@@ -93,21 +209,18 @@ function setCacheEntry(key: string, value: string): void {
   }
 }
 
+function unpackCacheEntry(packed: string): { mimeType: string; audio: string } {
+  const idx = packed.indexOf('||');
+  if (idx === -1) return { mimeType: 'audio/wav', audio: packed };
+  return { mimeType: packed.slice(0, idx), audio: packed.slice(idx + 2) };
+}
+
 async function startServer(): Promise<void> {
   const app = express();
   app.use(express.json({ limit: '64kb' }));
 
   app.post('/api/tts', async (req, res) => {
     try {
-      if (!process.env.GEMINI_API_KEY) {
-        res.json({
-          audio: null,
-          rateLimited: false,
-          unavailable: true,
-        });
-        return;
-      }
-
       const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
       const rawLang = typeof req.body?.lang === 'string' ? req.body.lang : '';
       const isLetter = Boolean(req.body?.isLetter);
@@ -129,70 +242,96 @@ async function startServer(): Promise<void> {
 
       const lang = rawLang as LanguageCode;
       const cacheKey = `${lang}:${isLetter ? 'L' : 'T'}:${rawText}`;
-      const cached = ttsCache.get(cacheKey);
-      if (cached) {
-        res.json({ audio: cached, mimeType: 'audio/wav', cached: true });
+      const cachedPacked = ttsCache.get(cacheKey);
+      if (cachedPacked) {
+        const cached = unpackCacheEntry(cachedPacked);
+        res.json({ audio: cached.audio, mimeType: cached.mimeType, cached: true });
         return;
       }
 
-      if (Date.now() < rateLimitedUntil) {
-        res.json({
-          audio: null,
-          rateLimited: true,
-          retryAfterMs: rateLimitedUntil - Date.now(),
-        });
-        return;
-      }
+      // If Gemini API key is configured and not in quota cooldown, try Gemini neural voice first
+      if (process.env.GEMINI_API_KEY && Date.now() >= rateLimitedUntil) {
+        try {
+          const { style, bcp47 } = getVoiceConfig(lang, isLetter);
+          const speechTarget = bcp47
+            ? [{ voice: 'Kore', language: bcp47 }]
+            : [{ voice: 'Kore' }];
 
-      const { style, bcp47 } = getVoiceConfig(lang, isLetter);
-      const speechTarget = bcp47
-        ? [{ voice: 'Kore', language: bcp47 }]
-        : [{ voice: 'Kore' }];
-
-      const interaction = await audioAi.interactions.create({
-        model: 'gemini-3.8-flash-lite-tts',
-        input: [
-          {
-            type: 'text',
-            text: rawText,
-            annotations: [
+          const interactionPromise = audioAi.interactions.create({
+            model: 'gemini-3.8-flash-lite-tts',
+            input: [
               {
-                type: 'speech_metadata',
-                style,
+                type: 'text',
+                text: rawText,
+                annotations: [
+                  {
+                    type: 'speech_metadata',
+                    style,
+                  },
+                ],
               },
             ],
-          },
-        ],
-        response_format: { type: 'audio' },
-        generation_config: {
-          speech_config: speechTarget,
-        },
-        store: false,
-      });
+            response_format: { type: 'audio' },
+            generation_config: {
+              speech_config: speechTarget,
+            },
+            store: false,
+          });
 
-      const audioData = interaction.output_audio?.data;
-      const mimeType = interaction.output_audio?.mime_type ?? 'audio/wav';
+          // Prevent SDK internal 429 retry backoff from hanging the HTTP response
+          let timeoutId: ReturnType<typeof setTimeout> | null = null;
+          const timeoutPromise = new Promise<null>((resolve) => {
+            timeoutId = setTimeout(() => resolve(null), 6000);
+          });
 
-      if (!audioData) {
-        res.json({ audio: null, unavailable: true });
+          // Ensure late rejections after timeout still update cooldown cleanly without unhandled errors
+          interactionPromise.catch((err) => {
+            const msg = err instanceof Error ? err.message : '';
+            if (isRateLimitError(err, msg)) {
+              rateLimitedUntil = Math.max(rateLimitedUntil, Date.now() + parseRetryAfterMs(msg));
+            }
+          });
+
+          const interaction = await Promise.race([interactionPromise, timeoutPromise]);
+          if (timeoutId) clearTimeout(timeoutId);
+
+          if (interaction === null) {
+            rateLimitedUntil = Math.max(rateLimitedUntil, Date.now() + 5 * 60 * 1000);
+          } else {
+            const audioData = interaction.output_audio?.data;
+            const mimeType = interaction.output_audio?.mime_type ?? 'audio/wav';
+            if (audioData) {
+              setCacheEntry(cacheKey, audioData, mimeType);
+              res.json({ audio: audioData, mimeType });
+              return;
+            }
+          }
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : 'Unable to generate speech right now.';
+          if (isRateLimitError(error, message)) {
+            rateLimitedUntil = Date.now() + parseRetryAfterMs(message);
+          }
+          // Fall through seamlessly to unlimited female MP3 voice below
+        }
+      }
+
+      // Unlimited real female MP3 voice fallback (works across all 5 languages)
+      const fallbackMp3 = await fetchFallbackMp3(rawText, lang);
+      if (fallbackMp3) {
+        setCacheEntry(cacheKey, fallbackMp3, 'audio/mpeg');
+        res.json({ audio: fallbackMp3, mimeType: 'audio/mpeg', fallback: true });
         return;
       }
 
-      setCacheEntry(cacheKey, audioData);
-      res.json({ audio: audioData, mimeType });
+      res.json({
+        audio: null,
+        rateLimited: Date.now() < rateLimitedUntil,
+        retryAfterMs: Math.max(0, rateLimitedUntil - Date.now()),
+      });
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Unable to generate speech right now.';
-      if (isRateLimitError(error, message)) {
-        const retryAfterMs = parseRetryAfterMs(message);
-        rateLimitedUntil = Date.now() + retryAfterMs;
-        res.json({
-          audio: null,
-          rateLimited: true,
-          retryAfterMs,
-        });
-        return;
-      }
       console.error('TTS error:', message);
       res.status(500).json({ error: message });
     }

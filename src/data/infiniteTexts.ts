@@ -40,7 +40,7 @@ const BANKS: Record<LanguageCode, LocalizedTextBanks> = {
       'چاو', 'گوێ', 'زمان', 'دەنگ', 'ڕەنگ', 'نەرم', 'گەرم', 'فێنک', 'شیرین', 'ڕووناک',
       'ماڵ', 'قوتابخانە', 'زانکۆ', 'پەرتووکخانە', 'دارستان', 'ئاواز', 'پەپوولە', 'باڵندە', 'هێمن', 'پشوو',
       'توانا', 'باوەڕ', 'دڵسۆزی', 'وەفا', 'ئومێد', 'ڕێز', 'پێشەنگ', 'داهێنان', 'گەشت', 'تەختەکلیل',
-      'نووسین', 'خوێندنەوە', 'بیرکردنەوە', 'دۆستایەتی', 'هاوکاری', 'بەرپرسیاری', 'داهاتوو', 'چرایەکی', 'ئاوەدانی', 'بەختەوەری',
+      'نووسین', 'خوێندنەوە', 'بیرکردنەوە', 'دۆستایەتی', 'هاوکاری', 'بەرپرسیاری', 'داهاتوو', 'چرا', 'ئاوەدانی', 'بەختەوەری',
       'هەست', 'خەیاڵ', 'خەون', 'چیرۆک', 'هەڵبەست', 'خاک', 'نیگار', 'پەنجەرە', 'سێبەر', 'کۆڵان',
     ],
     openers: [
@@ -496,7 +496,7 @@ const BANKS: Record<LanguageCode, LocalizedTextBanks> = {
       'مستقبل', 'موهبة', 'خبرة', 'طبيعة', 'قمة', 'سهل', 'خطوة', 'صوت', 'لون', 'جمال',
       'بيت', 'مدرسة', 'جامعة', 'مكتبة', 'غابة', 'طائر', 'سكينة', 'قوة', 'ثقة', 'إخلاص',
       'وفاء', 'احترام', 'رحلة', 'نافذة', 'ظل', 'حكاية', 'ذاكرة', 'إرادة', 'تعاون', 'عطاء',
-      'أرض', 'حلم', 'أفق', 'سفينة', 'شراع', 'منارة', 'جسر', 'بوصلة', 'شعاع', 'وميض',
+      'أرض', 'إلهام', 'أفق', 'سفينة', 'شراع', 'منارة', 'جسر', 'بوصلة', 'شعاع', 'وميض',
     ],
     openers: [
       'في صباح هادئ ومشرق',
@@ -548,7 +548,7 @@ const BANKS: Record<LanguageCode, LocalizedTextBanks> = {
       'يختار عبارات دقيقة وذات معنى',
       'ينشر السلام والتفاؤل من حوله',
     ],
-    adjectives: ['هادئ', 'جميل', 'واضح', 'مشرق', 'عميق', 'سلس', 'اصيل', 'متوازن'],
+    adjectives: ['هادئ', 'جميل', 'واضح', 'مشرق', 'عميق', 'سلس', 'أصيل', 'متوازن'],
     outcomes: [
       'ليصنع فرقاً حقيقياً في حياته اليومية.',
       'لأن الممارسة المستمرة أساس كل مهارة عظيمة.',
@@ -621,7 +621,7 @@ const BANKS: Record<LanguageCode, LocalizedTextBanks> = {
       'willow', 'cedar', 'canyon', 'valley', 'stream', 'pebble', 'feather', 'cloud', 'thunder', 'sunset',
       'planet', 'orbit', 'signal', 'vector', 'prism', 'thread', 'fabric', 'pattern', 'balance', 'purpose',
       'patience', 'courage', 'wonder', 'wisdom', 'energy', 'honest', 'simple', 'gentle', 'bright', 'fluent',
-      'typing', 'cursor', 'layout', 'finger', 'margin', 'syntax', 'accent', 'script', 'margin', 'output',
+      'typing', 'cursor', 'layout', 'finger', 'margin', 'syntax', 'accent', 'script', 'symbol', 'output',
       'travel', 'island', 'beacon', 'anchor', 'voyage', 'summit', 'trail', 'shelter', 'ember', 'glow',
       'marble', 'quartz', 'linen', 'grain', 'polish', 'sketch', 'riddle', 'story', 'poet', 'verse',
     ],
