@@ -1,0 +1,6 @@
+{
+  "name": "KurdKey Studio",
+  "description": "Central Kurdish, Arabic, and English mechanical keyboard tester, touch-typing tutor, layout customizer, and speed training studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
