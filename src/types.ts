@@ -158,6 +158,15 @@ export interface ThemePreset {
   tokens: ThemeTokens;
 }
 
+export interface PromptStyleOptions {
+  textColor: string;
+  correctColor: string;
+  errorColor: string;
+  fontWeight: '400' | '500' | '600' | '700';
+  textAlign: 'auto' | 'start' | 'center' | 'end';
+  lineHeight: 'compact' | 'normal' | 'relaxed';
+}
+
 export interface AppPreferences {
   uiLang: LanguageCode;
   typingLang: LanguageCode;
@@ -180,6 +189,7 @@ export interface AppPreferences {
   customThemeIsDark: boolean;
   promptFontScale: number;
   legendFontScale: number;
+  promptStyle: PromptStyleOptions;
 }
 
 export interface BadgeDef {

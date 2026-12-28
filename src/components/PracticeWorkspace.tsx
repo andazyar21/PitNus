@@ -19,6 +19,7 @@ interface PracticeWorkspaceProps {
   profileName: string;
   customTexts: CustomTextSnippet[];
   onChangeDuration: (sec: number) => void;
+  onUpdatePreferences?: (patch: Partial<AppPreferences>) => void;
   onSaveCustomText: (title: string, text: string) => void;
   onDeleteCustomText: (id: string) => void;
   onCompleteTest: (result: TestResult) => void;
@@ -36,6 +37,7 @@ export function PracticeWorkspace({
   profileName,
   customTexts,
   onChangeDuration,
+  onUpdatePreferences,
   onSaveCustomText,
   onDeleteCustomText,
   onCompleteTest,
@@ -113,7 +115,7 @@ export function PracticeWorkspace({
   const relevantCustomTexts = customTexts;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {/* Mode Selector & Duration Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div
@@ -384,6 +386,7 @@ export function PracticeWorkspace({
           onComplete={onCompleteTest}
           onNewText={mode !== 'custom' ? handleNextText : undefined}
           onPrintCertificate={onPrintCertificate}
+          onUpdatePreferences={onUpdatePreferences}
         />
       ) : (
         <div

@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { X, Download, Upload, UserPlus, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { X, UserPlus, RotateCcw } from 'lucide-react';
 import { TranslationDict } from '../data/i18n';
 import { DEFAULT_CUSTOM_THEME, THEME_PRESETS } from '../data/themes';
 import {
@@ -20,8 +20,6 @@ interface SettingsDrawerProps {
   onSelectProfile: (id: string) => void;
   onCreateProfile: (name: string) => void;
   onUpdateGoals: (minutes: number, words: number) => void;
-  onExportJson: () => void;
-  onImportJson: (raw: string) => boolean;
 }
 
 const TOKEN_FIELDS: Array<keyof Pick<ThemeTokens, 'bg' | 'surface' | 'chassis' | 'keycap' | 'keycapText' | 'accent' | 'correct' | 'error'>> = [
@@ -46,26 +44,8 @@ export function SettingsDrawer({
   onSelectProfile,
   onCreateProfile,
   onUpdateGoals,
-  onExportJson,
-  onImportJson,
 }: SettingsDrawerProps) {
   const [newName, setNewName] = useState<string>('');
-  const [importStatus, setImportStatus] = useState<'idle' | 'ok' | 'err'>('idle');
-  const fileRef = useRef<HTMLInputElement | null>(null);
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const ok = onImportJson(text);
-      setImportStatus(ok ? 'ok' : 'err');
-    } catch {
-      setImportStatus('err');
-    }
-    e.target.value = '';
-    window.setTimeout(() => setImportStatus('idle'), 2800);
-  };
 
   return (
     <div
@@ -462,59 +442,16 @@ export function SettingsDrawer({
 
           <hr style={{ borderColor: 'var(--border)' }} />
 
-          {/* 6. Backup & Portability */}
-          <section className="space-y-3 pb-4">
-            <h3 className="font-display text-sm font-semibold" style={{ color: 'var(--text)' }}>
-              {t.settingsDrawer.backupSection}
-            </h3>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={onExportJson}
-                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 font-semibold"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text)',
-                }}
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.settingsDrawer.exportJson}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 font-semibold"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text)',
-                }}
-              >
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.settingsDrawer.importJson}</span>
-              </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="application/json"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-            </div>
-
-            {importStatus !== 'idle' && (
-              <p
-                className="text-center font-medium"
-                style={{ color: importStatus === 'ok' ? 'var(--correct)' : 'var(--error)' }}
-              >
-                {importStatus === 'ok'
-                  ? t.settingsDrawer.importSuccess
-                  : t.settingsDrawer.importError}
-              </p>
-            )}
-          </section>
+          <div
+            dir="rtl"
+            className="pb-4 text-center text-xs font-medium"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            گەشەی پێدراوە لەلایەن{' '}
+            <span className="font-semibold" style={{ color: 'var(--accent)' }}>
+              ئەندازیار کەیفی
+            </span>
+          </div>
         </div>
       </aside>
     </div>

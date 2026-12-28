@@ -10,6 +10,8 @@ export interface TranslationDict {
     stats: string;
   };
   settings: string;
+  switchToLight: string;
+  switchToDark: string;
   close: string;
   save: string;
   cancel: string;
@@ -100,6 +102,26 @@ export interface TranslationDict {
     phonetic: string;
     listen: string;
     capsWarning: string;
+    boxStyle: {
+      button: string;
+      editText: string;
+      textColor: string;
+      correctColor: string;
+      errorColor: string;
+      fontSize: string;
+      fontWeight: string;
+      align: string;
+      spacing: string;
+      auto: string;
+      start: string;
+      center: string;
+      end: string;
+      compact: string;
+      normal: string;
+      relaxed: string;
+      resetStyle: string;
+      resetText: string;
+    };
   };
   lessons: {
     heading: string;
@@ -283,6 +305,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       stats: 'ئامار و خەڵات',
     },
     settings: 'ڕێکخستن',
+    switchToLight: 'گۆڕین بۆ دۆخی ڕووناک',
+    switchToDark: 'گۆڕین بۆ دۆخی تاریک',
     close: 'داخستن',
     save: 'پاشەکەوت',
     cancel: 'هەڵوەشاندن',
@@ -373,6 +397,26 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       phonetic: 'خوێندنەوە',
       listen: 'گوێگرتن',
       capsWarning: 'Caps Lock چالاکە',
+      boxStyle: {
+        button: 'دەستکاری',
+        editText: 'گۆڕینی دەق',
+        textColor: 'ڕەنگی نووسە',
+        correctColor: 'دروست',
+        errorColor: 'هەڵە',
+        fontSize: 'قەبارە',
+        fontWeight: 'ئەستووری',
+        align: 'ڕیزکردن',
+        spacing: 'بۆشایی هێڵ',
+        auto: 'خۆکار',
+        start: 'دەستپێک',
+        center: 'ناوەڕاست',
+        end: 'کۆتایی',
+        compact: 'تێکڕێژ',
+        normal: 'ئاسایی',
+        relaxed: 'فراوان',
+        resetStyle: 'ڕەنگ و شێواز',
+        resetText: 'دەقی بنەڕەتی',
+      },
     },
     lessons: {
       heading: 'وانەکانی نووسینی بێ سەیرکردن',
@@ -555,6 +599,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       stats: 'ئامار و خەلات',
     },
     settings: 'ڕێکخستن',
+    switchToLight: 'گوهۆڕین بۆ دۆخێ ڕۆن',
+    switchToDark: 'گوهۆڕین بۆ دۆخێ تاری',
     close: 'گرتن',
     save: 'پاشکەوت',
     cancel: 'ھەڵوەشاندن',
@@ -645,6 +691,26 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       phonetic: 'دەنگ',
       listen: 'گوهلێبوون',
       capsWarning: 'Caps Lock ڤەکرییە',
+      boxStyle: {
+        button: 'دەستکاری',
+        editText: 'گوهۆڕینا دەقی',
+        textColor: 'ڕەنگێ دەقی',
+        correctColor: 'دروست',
+        errorColor: 'شاشی',
+        fontSize: 'قەبارە',
+        fontWeight: 'ئەستوری',
+        align: 'ڕێزکرن',
+        spacing: 'ڤالاهیا ڕێزان',
+        auto: 'خۆکار',
+        start: 'دەستپێک',
+        center: 'ناڤین',
+        end: 'دوماهی',
+        compact: 'تێکڤە',
+        normal: 'ئاسایی',
+        relaxed: 'فرەھ',
+        resetStyle: 'ڕێکخستنێن دەستپێکێ',
+        resetText: 'دەقێ بنەڕەتی',
+      },
     },
     lessons: {
       heading: 'وانەیێن نڤیسینا بێ نێڕین',
@@ -827,6 +893,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       stats: 'Amar',
     },
     settings: 'Sazkarî',
+    switchToLight: 'Moda ronî',
+    switchToDark: 'Moda tarî',
     close: 'Bigire',
     save: 'Tomar bike',
     cancel: 'Betal bike',
@@ -917,6 +985,26 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       phonetic: 'Deng',
       listen: 'Guhdarî',
       capsWarning: 'Caps Lock vekirî ye',
+      boxStyle: {
+        button: 'Biguhere',
+        editText: 'Nivîsê biguhere',
+        textColor: 'Rengê nivîsê',
+        correctColor: 'Rast',
+        errorColor: 'Çewt',
+        fontSize: 'Mezinahî',
+        fontWeight: 'Qalindî',
+        align: 'Rêzkirin',
+        spacing: 'Navber',
+        auto: 'Xweber',
+        start: 'Destpêk',
+        center: 'Navîn',
+        end: 'Dawî',
+        compact: 'Teng',
+        normal: 'Asayî',
+        relaxed: 'Fireh',
+        resetStyle: 'Şêwazê vegere',
+        resetText: 'Nivîsa bingehîn',
+      },
     },
     lessons: {
       heading: 'Waneyên Nivîsandina Bê Nêrîn',
@@ -1099,6 +1187,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       stats: 'الإحصائيات',
     },
     settings: 'الإعدادات',
+    switchToLight: 'التبديل إلى الوضع الفاتح',
+    switchToDark: 'التبديل إلى الوضع الداكن',
     close: 'إغلاق',
     save: 'حفظ',
     cancel: 'إلغاء',
@@ -1189,6 +1279,26 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       phonetic: 'النطق',
       listen: 'استماع',
       capsWarning: 'Caps Lock مفعل',
+      boxStyle: {
+        button: 'تخصيص',
+        editText: 'تعديل النص',
+        textColor: 'لون النص',
+        correctColor: 'الصواب',
+        errorColor: 'الخطأ',
+        fontSize: 'الحجم',
+        fontWeight: 'السماكة',
+        align: 'المحاذاة',
+        spacing: 'التباعد',
+        auto: 'تلقائي',
+        start: 'بداية',
+        center: 'وسط',
+        end: 'نهاية',
+        compact: 'مضغوط',
+        normal: 'عادي',
+        relaxed: 'واسع',
+        resetStyle: 'إعادة التنسيق',
+        resetText: 'النص الأصلي',
+      },
     },
     lessons: {
       heading: 'دروس الطباعة باللمس',
@@ -1371,6 +1481,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       stats: 'Stats',
     },
     settings: 'Settings',
+    switchToLight: 'Switch to light mode',
+    switchToDark: 'Switch to dark mode',
     close: 'Close',
     save: 'Save',
     cancel: 'Cancel',
@@ -1461,6 +1573,26 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       phonetic: 'Sound',
       listen: 'Hear',
       capsWarning: 'Caps Lock is on',
+      boxStyle: {
+        button: 'Customize',
+        editText: 'Edit Text',
+        textColor: 'Text Color',
+        correctColor: 'Correct',
+        errorColor: 'Error',
+        fontSize: 'Size',
+        fontWeight: 'Weight',
+        align: 'Align',
+        spacing: 'Spacing',
+        auto: 'Auto',
+        start: 'Start',
+        center: 'Center',
+        end: 'End',
+        compact: 'Tight',
+        normal: 'Normal',
+        relaxed: 'Wide',
+        resetStyle: 'Reset Style',
+        resetText: 'Reset Text',
+      },
     },
     lessons: {
       heading: 'Touch-Typing Curriculum',
@@ -1727,7 +1859,7 @@ export const DESKTOP_SHORTCUTS: ShortcutItem[] = [
     },
   },
   {
-    keys: 'Shift + R / L / E',
+    keys: 'Shift + R / L / Y',
     action: {
       ku: 'پیتە تایبەتەکانی سۆرانی و بادینی (ڕ / ڵ / ێ)',
       bad: 'پیتێن تایبەت یێن بادینی و سۆرانی (ڕ / ڵ / ێ)',

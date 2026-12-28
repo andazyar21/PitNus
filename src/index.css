@@ -31,6 +31,14 @@
   --legend-scale: 1;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
 html[dir="ltr"] {
   --font-display: "Plus Jakarta Sans", "Vazirmatn", system-ui, sans-serif;
   --font-body: "DM Sans", "Vazirmatn", system-ui, sans-serif;
@@ -48,6 +56,11 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
+}
+
+select option {
+  background-color: var(--surface);
+  color: var(--text);
 }
 
 .font-display {
@@ -77,6 +90,16 @@ body {
 
 html:not(.dark) .keycap {
   border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+.keycap-error-active,
+.keycap-hint-active {
+  color: #ffffff;
+}
+
+html.dark .keycap-error-active,
+html.dark .keycap-hint-active {
+  color: #0e1116;
 }
 
 .keycap-mod {

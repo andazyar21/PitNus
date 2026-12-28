@@ -34,6 +34,12 @@ function getHeatmapColor(stat?: PerKeyTelemetry): string | null {
   return 'rgba(232, 93, 93, 0.42)';
 }
 
+function formatKeyLegend(ch: string): string {
+  if (ch === '\u200c') return 'ZWNJ';
+  if (ch === '\u200d') return 'ZWJ';
+  return ch;
+}
+
 export function VirtualKeyboard({
   layout,
   activeLayer,
@@ -121,19 +127,18 @@ export function VirtualKeyboard({
                 let bgStyle: string | undefined;
                 let borderStyle: string | undefined;
                 let textStyle: string | undefined;
+                const isHighlightModifier = isShiftTarget || isAltTarget;
 
                 if (isError) {
                   bgStyle = 'var(--error)';
                   borderStyle = 'var(--error)';
-                  textStyle = '#ffffff';
                 } else if (isTarget) {
                   bgStyle = 'var(--accent)';
                   borderStyle = 'var(--accent)';
                   textStyle = 'var(--accent-text)';
-                } else if (isShiftTarget || isAltTarget) {
+                } else if (isHighlightModifier) {
                   bgStyle = 'var(--hint)';
                   borderStyle = 'var(--hint)';
-                  textStyle = '#ffffff';
                 } else if (isPressed) {
                   bgStyle = 'var(--accent-soft)';
                   borderStyle = 'var(--accent)';
@@ -145,6 +150,12 @@ export function VirtualKeyboard({
                 }
 
                 const isHomeBump = keyDef.code === 'KeyF' || keyDef.code === 'KeyJ';
+                const formattedPrimary = formatKeyLegend(primaryChar);
+                const formattedShiftPreview = formatKeyLegend(shiftPreview);
+                const cornerShift =
+                  activeLayer === 'base' && mapping?.shift && mapping.shift !== mapping.base
+                    ? formatKeyLegend(mapping.shift)
+                    : '';
 
                 return (
                   <button
@@ -162,7 +173,8 @@ export function VirtualKeyboard({
                       keyHeight,
                       keyDef.isModifier ? 'keycap-mod text-[11px] font-semibold' : '',
                       isPressed ? 'keycap-pressed' : '',
-                      isError ? 'animate-error-shake' : '',
+                      isError ? 'animate-error-shake keycap-error-active' : '',
+                      isHighlightModifier ? 'keycap-hint-active' : '',
                       onKeyClick ? 'cursor-pointer' : 'cursor-default',
                     ].join(' ')}
                     title={
@@ -185,24 +197,24 @@ export function VirtualKeyboard({
                       <span
                         className="pointer-events-none absolute left-1.5 top-1 text-[9px] leading-none opacity-65"
                         style={{
-                          color: isTarget || isError || isShiftTarget ? 'inherit' : 'var(--keycap-sub)',
+                          color: isTarget || isError || isHighlightModifier ? 'inherit' : 'var(--keycap-sub)',
                         }}
                       >
-                        {showTrilingualLegends && enLegend ? enLegend : shiftPreview}
+                        {showTrilingualLegends && enLegend ? enLegend : formattedShiftPreview}
                       </span>
                     )}
 
                     {/* Top-right secondary corner: Shift / Kurdish / Arabic */}
                     {!keyDef.isModifier && keyDef.code !== 'Space' && (
                       <span
-                        className="font-script pointer-events-none absolute right-1.5 top-1 text-[10px] leading-none opacity-70"
+                        className={`font-script pointer-events-none absolute right-1.5 top-1 leading-none opacity-70 ${
+                          cornerShift === 'ZWNJ' || cornerShift === 'ZWJ' ? 'text-[7px] font-semibold tracking-tight' : 'text-[10px]'
+                        }`}
                         style={{
-                          color: isTarget || isError || isShiftTarget ? 'inherit' : 'var(--keycap-sub)',
+                          color: isTarget || isError || isHighlightModifier ? 'inherit' : 'var(--keycap-sub)',
                         }}
                       >
-                        {activeLayer === 'base' && mapping?.shift && mapping.shift !== mapping.base
-                          ? mapping.shift
-                          : ''}
+                        {cornerShift}
                       </span>
                     )}
 
@@ -213,19 +225,24 @@ export function VirtualKeyboard({
                           ? 'text-[11px] tracking-wide'
                           : keyDef.code === 'Space'
                             ? 'text-[11px] tracking-wider opacity-60'
-                            : layout.language === 'en' || layout.language === 'kmr'
-                              ? 'font-display font-semibold'
-                              : 'font-script font-semibold'
+                            : formattedPrimary === 'ZWNJ' || formattedPrimary === 'ZWJ'
+                              ? 'font-mono-num text-[10px] font-semibold tracking-tight'
+                              : layout.language === 'en' || layout.language === 'kmr'
+                                ? 'font-display font-semibold'
+                                : 'font-script font-semibold'
                       }`}
                       style={
-                        !keyDef.isModifier && keyDef.code !== 'Space'
+                        !keyDef.isModifier &&
+                        keyDef.code !== 'Space' &&
+                        formattedPrimary !== 'ZWNJ' &&
+                        formattedPrimary !== 'ZWJ'
                           ? { fontSize: `calc(${compact ? 14 : 17}px * var(--legend-scale))` }
                           : undefined
                       }
                     >
                       {keyDef.code === 'Space'
                         ? layout.name[layout.language].split(' ')[0]
-                        : primaryChar || (activeLayer !== 'base' ? '·' : '')}
+                        : formattedPrimary || (activeLayer !== 'base' ? '·' : '')}
                     </span>
 
                     {/* Bottom-right trilingual corner (KU or AR when secondary) */}
@@ -233,7 +250,7 @@ export function VirtualKeyboard({
                       <span
                         className="font-script pointer-events-none absolute bottom-1 right-1.5 text-[9px] leading-none opacity-55"
                         style={{
-                          color: isTarget || isError || isShiftTarget ? 'inherit' : 'var(--keycap-sub)',
+                          color: isTarget || isError || isHighlightModifier ? 'inherit' : 'var(--keycap-sub)',
                         }}
                       >
                         {layout.language === 'ku' || layout.language === 'bad'

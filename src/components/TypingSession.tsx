@@ -8,6 +8,9 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
+  SlidersHorizontal,
+  X,
+  Check,
 } from 'lucide-react';
 import { TranslationDict } from '../data/i18n';
 import { findKeyForChar, getFingerForCode, getKeyOutput, LETTER_INFO_MAP } from '../data/layouts';
@@ -16,8 +19,10 @@ import {
   KeyboardLayoutDef,
   LayerMode,
   PracticeMode,
+  PromptStyleOptions,
   TestResult,
 } from '../types';
+import { DEFAULT_PROMPT_STYLE } from '../utils/storage';
 import { playCompleteChime, playErrorTone, playKeySound, speakLetterOrText } from '../utils/audio';
 import {
   charsMatch,
@@ -48,8 +53,26 @@ interface TypingSessionProps {
   onNewText?: () => void;
   onNextLesson?: () => void;
   onPrintCertificate?: (result: TestResult) => void;
+  onUpdatePreferences?: (patch: Partial<AppPreferences>) => void;
   nextLessonLabel?: string;
 }
+
+const TEXT_COLOR_SWATCHES = [
+  '#141922',
+  '#1d6fa5',
+  '#188a4e',
+  '#9c5a2c',
+  '#f1f4f9',
+  '#e5a03e',
+  '#4da3ff',
+  '#e85d5d',
+];
+
+const LINE_HEIGHT_MAP: Record<PromptStyleOptions['lineHeight'], string> = {
+  compact: '1.45',
+  normal: '1.7',
+  relaxed: '2.0',
+};
 
 export function TypingSession({
   t,
@@ -69,6 +92,7 @@ export function TypingSession({
   onNewText,
   onNextLesson,
   onPrintCertificate,
+  onUpdatePreferences,
   nextLessonLabel,
 }: TypingSessionProps) {
   const [typed, setTyped] = useState<string>('');
@@ -88,15 +112,35 @@ export function TypingSession({
   const [isFocused, setIsFocused] = useState<boolean>(true);
   const [capsLock, setCapsLock] = useState<boolean>(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [showBoxOptions, setShowBoxOptions] = useState<boolean>(false);
+  const [customTextOverride, setCustomTextOverride] = useState<string | null>(null);
+  const [draftBoxText, setDraftBoxText] = useState<string>(targetText);
+
+  const effectiveText = customTextOverride ?? targetText;
+  const promptStyle: PromptStyleOptions = preferences.promptStyle ?? DEFAULT_PROMPT_STYLE;
 
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const activeCharRef = useRef<HTMLSpanElement | null>(null);
   const completedRef = useRef<boolean>(false);
   const errorTimerRef = useRef<number | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
-  const textRef = useRef<string>(targetText);
-  textRef.current = targetText;
+  const textRef = useRef<string>(effectiveText);
+  textRef.current = effectiveText;
 
   const isRtl = layout.direction === 'rtl';
+
+  const updatePromptStyle = useCallback(
+    (patch: Partial<PromptStyleOptions>) => {
+      if (!onUpdatePreferences) return;
+      onUpdatePreferences({
+        promptStyle: {
+          ...promptStyle,
+          ...patch,
+        },
+      });
+    },
+    [onUpdatePreferences, promptStyle]
+  );
 
   const showTransientNotice = useCallback((msg: string) => {
     setNotice(msg);
@@ -121,10 +165,23 @@ export function TypingSession({
     window.setTimeout(() => inputRef.current?.focus(), 20);
   }, []);
 
+  // Reset inline override when switching parent lesson or passage
+  useEffect(() => {
+    setCustomTextOverride(null);
+    setDraftBoxText(targetText);
+  }, [targetText]);
+
+  // Keep active character scrolled inside compact box
+  useEffect(() => {
+    if (activeCharRef.current) {
+      activeCharRef.current.scrollIntoView({ block: 'nearest' });
+    }
+  }, [typed.length, effectiveText]);
+
   // Reset when target text or timed duration changes
   useEffect(() => {
     resetSession();
-  }, [targetText, timedDurationSec, layout.id, resetSession]);
+  }, [effectiveText, timedDurationSec, layout.id, resetSession]);
 
   const finishSession = useCallback(
     (
@@ -141,8 +198,8 @@ export function TypingSession({
       setFinished(true);
 
       let correctChars = 0;
-      for (let i = 0; i < finalTyped.length && i < targetText.length; i++) {
-        if (charsMatch(targetText[i], finalTyped[i])) {
+      for (let i = 0; i < finalTyped.length && i < effectiveText.length; i++) {
+        if (charsMatch(effectiveText[i], finalTyped[i])) {
           correctChars += 1;
         }
       }
@@ -184,7 +241,7 @@ export function TypingSession({
       onComplete(sessionResult);
     },
     [
-      targetText,
+      effectiveText,
       profileId,
       profileName,
       mode,
@@ -451,18 +508,18 @@ export function TypingSession({
   // Live metrics
   const correctCharsCount = useMemo(() => {
     let count = 0;
-    for (let i = 0; i < typed.length && i < targetText.length; i++) {
-      if (charsMatch(targetText[i], typed[i])) count++;
+    for (let i = 0; i < typed.length && i < effectiveText.length; i++) {
+      if (charsMatch(effectiveText[i], typed[i])) count++;
     }
     return count;
-  }, [typed, targetText]);
+  }, [typed, effectiveText]);
 
   const liveWpm = computeWpm(correctCharsCount, elapsedSec);
   const liveAccuracy = computeAccuracy(correctKeystrokes, totalKeystrokes);
   const remainingSec = timedDurationSec ? Math.max(0, timedDurationSec - elapsedSec) : null;
 
   // Next character hint for VirtualKeyboard & HandGuide
-  const nextChar = !finished ? targetText[typed.length] ?? '' : '';
+  const nextChar = !finished ? effectiveText[typed.length] ?? '' : '';
   const nextHint = useMemo(() => findKeyForChar(layout, nextChar), [layout, nextChar]);
 
   const physicalShift = pressedCodes.has('ShiftLeft') || pressedCodes.has('ShiftRight');
@@ -491,9 +548,9 @@ export function TypingSession({
       : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5">
       {/* Live Metric Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="min-w-0">
           {titleLabel && (
             <h2 className="font-display truncate text-base font-semibold" style={{ color: 'var(--text)' }}>
@@ -551,9 +608,13 @@ export function TypingSession({
       {/* Typing Stage */}
       {!finished ? (
         <div
-          onClick={() => inputRef.current?.focus()}
+          onClick={() => {
+            if (!showBoxOptions) {
+              inputRef.current?.focus();
+            }
+          }}
           onAnimationEnd={() => setStageShake(false)}
-          className={`relative cursor-text rounded-2xl border p-6 transition-colors sm:p-8 ${
+          className={`relative cursor-text rounded-2xl border px-4 py-3 transition-colors sm:px-5 sm:py-3.5 ${
             stageShake ? 'animate-error-shake' : ''
           }`}
           style={{
@@ -582,53 +643,317 @@ export function TypingSession({
 
           {/* Progress hairline */}
           <div
-            className="mb-5 h-1 w-full overflow-hidden rounded-full"
+            className="mb-2.5 h-1 w-full overflow-hidden rounded-full"
             style={{ backgroundColor: 'var(--surface-2)' }}
           >
             <div
               className="h-full transition-all duration-150"
               style={{
-                width: `${Math.min(100, (typed.length / Math.max(1, targetText.length)) * 100)}%`,
+                width: `${Math.min(100, (typed.length / Math.max(1, effectiveText.length)) * 100)}%`,
                 backgroundColor: 'var(--accent)',
               }}
             />
           </div>
 
+          {/* Inline Box Customization Panel */}
+          {showBoxOptions && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="mb-3 space-y-2.5 rounded-xl border p-3 text-xs"
+              style={{
+                backgroundColor: 'var(--bg)',
+                borderColor: 'var(--border)',
+                color: 'var(--text)',
+              }}
+            >
+              {/* Edit text inside box */}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    {t.practice.boxStyle.editText}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {customTextOverride !== null && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomTextOverride(null);
+                          setDraftBoxText(targetText);
+                        }}
+                        className="cursor-pointer rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors hover:opacity-85"
+                        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+                      >
+                        {t.practice.boxStyle.resetText}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cleaned = draftBoxText.trim().replace(/\s+/g, ' ');
+                        if (cleaned) {
+                          setCustomTextOverride(cleaned === targetText ? null : cleaned);
+                          setShowBoxOptions(false);
+                          window.setTimeout(() => inputRef.current?.focus(), 20);
+                        }
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-90"
+                      style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+                    >
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      <span>{t.apply}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowBoxOptions(false);
+                        window.setTimeout(() => inputRef.current?.focus(), 20);
+                      }}
+                      className="cursor-pointer rounded-md p-0.5 transition-opacity hover:opacity-75"
+                      style={{ color: 'var(--text-muted)' }}
+                      aria-label={t.close}
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+                <textarea
+                  rows={2}
+                  dir="auto"
+                  value={draftBoxText}
+                  onChange={(e) => setDraftBoxText(e.target.value)}
+                  className="font-script w-full resize-none rounded-lg border px-2.5 py-1.5 text-xs leading-relaxed focus-visible:outline-2"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--text)',
+                    outlineColor: 'var(--accent)',
+                  }}
+                />
+              </div>
+
+              {/* Colors row */}
+              {onUpdatePreferences && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-2.5" style={{ borderColor: 'var(--border)' }}>
+                  {/* Text Color */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      {t.practice.boxStyle.textColor}:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updatePromptStyle({ textColor: '' })}
+                      className="cursor-pointer rounded border px-1.5 py-0.5 text-[10px] font-medium"
+                      style={{
+                        borderColor: !promptStyle.textColor ? 'var(--accent)' : 'var(--border)',
+                        color: !promptStyle.textColor ? 'var(--accent)' : 'var(--text-muted)',
+                      }}
+                    >
+                      {t.practice.boxStyle.auto}
+                    </button>
+                    {TEXT_COLOR_SWATCHES.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => updatePromptStyle({ textColor: hex })}
+                        aria-label={hex}
+                        className="h-4 w-4 cursor-pointer rounded-full border transition-transform hover:scale-110"
+                        style={{
+                          backgroundColor: hex,
+                          borderColor:
+                            promptStyle.textColor === hex ? 'var(--accent)' : 'var(--border)',
+                          boxShadow:
+                            promptStyle.textColor === hex ? '0 0 0 2px var(--accent-soft)' : undefined,
+                        }}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      value={promptStyle.textColor || '#8b95a7'}
+                      onChange={(e) => updatePromptStyle({ textColor: e.target.value })}
+                      aria-label={t.practice.boxStyle.textColor}
+                      className="h-5 w-6 cursor-pointer rounded border bg-transparent p-0"
+                      style={{ borderColor: 'var(--border)' }}
+                    />
+                  </div>
+
+                  {/* Correct color */}
+                  <label className="flex cursor-pointer items-center gap-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    <span>{t.practice.boxStyle.correctColor}</span>
+                    <input
+                      type="color"
+                      value={promptStyle.correctColor || '#2fbf71'}
+                      onChange={(e) => updatePromptStyle({ correctColor: e.target.value })}
+                      className="h-5 w-6 cursor-pointer rounded border bg-transparent p-0"
+                      style={{ borderColor: 'var(--border)' }}
+                    />
+                  </label>
+
+                  {/* Error color */}
+                  <label className="flex cursor-pointer items-center gap-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    <span>{t.practice.boxStyle.errorColor}</span>
+                    <input
+                      type="color"
+                      value={promptStyle.errorColor || '#e85d5d'}
+                      onChange={(e) => updatePromptStyle({ errorColor: e.target.value })}
+                      className="h-5 w-6 cursor-pointer rounded border bg-transparent p-0"
+                      style={{ borderColor: 'var(--border)' }}
+                    />
+                  </label>
+                </div>
+              )}
+
+              {/* Typography row: size, weight, align, spacing, reset */}
+              {onUpdatePreferences && (
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-2.5" style={{ borderColor: 'var(--border)' }}>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    {/* Size slider */}
+                    <label className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <span>{t.practice.boxStyle.fontSize}</span>
+                      <input
+                        type="range"
+                        min={0.75}
+                        max={1.6}
+                        step={0.05}
+                        value={preferences.promptFontScale}
+                        onChange={(e) =>
+                          onUpdatePreferences({ promptFontScale: Number(e.target.value) })
+                        }
+                        className="w-20 accent-[var(--accent)]"
+                      />
+                      <span className="font-mono-num w-8 text-[10px]">
+                        {Math.round(preferences.promptFontScale * 100)}%
+                      </span>
+                    </label>
+
+                    {/* Weight */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {t.practice.boxStyle.fontWeight}:
+                      </span>
+                      {(['400', '500', '600', '700'] as PromptStyleOptions['fontWeight'][]).map((w) => (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => updatePromptStyle({ fontWeight: w })}
+                          className="cursor-pointer rounded px-1.5 py-0.5 text-[10px]"
+                          style={{
+                            fontWeight: Number(w),
+                            backgroundColor:
+                              promptStyle.fontWeight === w ? 'var(--accent-soft)' : 'transparent',
+                            color:
+                              promptStyle.fontWeight === w ? 'var(--accent)' : 'var(--text-muted)',
+                          }}
+                        >
+                          {w}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Alignment */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {t.practice.boxStyle.align}:
+                      </span>
+                      {(['auto', 'start', 'center', 'end'] as PromptStyleOptions['textAlign'][]).map((al) => (
+                        <button
+                          key={al}
+                          type="button"
+                          onClick={() => updatePromptStyle({ textAlign: al })}
+                          className="cursor-pointer rounded px-1.5 py-0.5 text-[10px] font-medium"
+                          style={{
+                            backgroundColor:
+                              promptStyle.textAlign === al ? 'var(--accent-soft)' : 'transparent',
+                            color:
+                              promptStyle.textAlign === al ? 'var(--accent)' : 'var(--text-muted)',
+                          }}
+                        >
+                          {t.practice.boxStyle[al]}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Line spacing */}
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {t.practice.boxStyle.spacing}:
+                      </span>
+                      {(['compact', 'normal', 'relaxed'] as PromptStyleOptions['lineHeight'][]).map((lh) => (
+                        <button
+                          key={lh}
+                          type="button"
+                          onClick={() => updatePromptStyle({ lineHeight: lh })}
+                          className="cursor-pointer rounded px-1.5 py-0.5 text-[10px] font-medium"
+                          style={{
+                            backgroundColor:
+                              promptStyle.lineHeight === lh ? 'var(--accent-soft)' : 'transparent',
+                            color:
+                              promptStyle.lineHeight === lh ? 'var(--accent)' : 'var(--text-muted)',
+                          }}
+                        >
+                          {t.practice.boxStyle[lh]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updatePromptStyle(DEFAULT_PROMPT_STYLE);
+                      onUpdatePreferences({ promptFontScale: 1 });
+                    }}
+                    className="cursor-pointer rounded-md border px-2 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-85"
+                    style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+                  >
+                    {t.practice.boxStyle.resetStyle}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Prompt text rendered with RTL/LTR matching active typing layout */}
           <div
             dir={isRtl ? 'rtl' : 'ltr'}
-            className={`leading-[2.1] tracking-normal select-none break-words ${
+            className={`max-h-[118px] overflow-y-auto tracking-normal select-none break-words ${
               layout.language === 'en' || layout.language === 'kmr' ? 'font-mono-num' : 'font-script'
             }`}
             style={{
-              fontSize: `calc(24px * var(--prompt-scale))`,
-              minHeight: '96px',
+              fontSize: `calc(20px * var(--prompt-scale))`,
+              fontWeight: Number(promptStyle.fontWeight),
+              lineHeight: LINE_HEIGHT_MAP[promptStyle.lineHeight],
+              textAlign:
+                promptStyle.textAlign === 'auto'
+                  ? undefined
+                  : promptStyle.textAlign,
+              minHeight: '52px',
             }}
           >
-            {Array.from(targetText).map((char, idx) => {
+            {Array.from(effectiveText).map((char, idx) => {
               const isTyped = idx < typed.length;
               const isCurrent = idx === typed.length;
               const isRight = isTyped && charsMatch(char, typed[idx]);
               const isWrong = isTyped && !isRight;
 
-              let color = 'var(--text-muted)';
+              let color = promptStyle.textColor || 'var(--text-muted)';
               let bg = 'transparent';
               let decoration = 'none';
 
               if (isRight) {
-                color = 'var(--correct)';
+                color = promptStyle.correctColor || 'var(--correct)';
               } else if (isWrong) {
-                color = 'var(--error)';
+                color = promptStyle.errorColor || 'var(--error)';
                 bg = 'var(--error-soft)';
                 decoration = 'underline';
               } else if (isCurrent) {
-                color = 'var(--text)';
+                color = promptStyle.textColor || 'var(--text)';
                 bg = 'var(--accent-soft)';
               }
 
               return (
                 <span
                   key={idx}
+                  ref={isCurrent ? activeCharRef : undefined}
                   className={isCurrent ? 'rounded px-[1px] font-semibold' : 'rounded'}
                   style={{
                     color,
@@ -644,15 +969,15 @@ export function TypingSession({
           </div>
 
           {/* Bottom helper line: focus prompt, Caps warning, notices, actions */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex flex-wrap items-center gap-4 text-xs">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
               {!isFocused ? (
                 <span style={{ color: 'var(--accent)' }}>{t.practice.clickToFocus}</span>
               ) : !startedAt ? (
                 <span style={{ color: 'var(--text-muted)' }}>{t.practice.pressToStart}</span>
               ) : (
                 <span style={{ color: 'var(--text-muted)' }}>
-                  {typed.length} / {targetText.length} {t.practice.chars}
+                  {typed.length} / {effectiveText.length} {t.practice.chars}
                 </span>
               )}
 
@@ -714,6 +1039,23 @@ export function TypingSession({
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDraftBoxText(effectiveText);
+                  setShowBoxOptions((prev) => !prev);
+                }}
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors hover:opacity-85"
+                style={{
+                  backgroundColor: showBoxOptions ? 'var(--accent-soft)' : 'var(--bg)',
+                  borderColor: showBoxOptions ? 'var(--accent)' : 'var(--border)',
+                  color: showBoxOptions ? 'var(--accent)' : 'var(--text)',
+                }}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.practice.boxStyle.button}</span>
+              </button>
               <button
                 type="button"
                 onClick={(e) => {

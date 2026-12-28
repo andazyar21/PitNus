@@ -17,10 +17,8 @@ import {
 } from './types';
 import {
   createDefaultProfile,
-  exportStoreToJson,
   loadStore,
   saveStore,
-  validateImportedStore,
 } from './utils/storage';
 import { evaluateUnlockedBadges, updateProfileStreak } from './utils/typing';
 import { TopBar } from './components/TopBar';
@@ -38,9 +36,21 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('practice');
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [certResult, setCertResult] = useState<TestResult | null>(null);
+  const [lastDarkThemeId, setLastDarkThemeId] = useState<string>('obsidian-tactile');
+  const [lastLightThemeId, setLastLightThemeId] = useState<string>('nordic-pbt');
 
   const preferences = store.preferences;
   const t = I18N[preferences.uiLang];
+
+  const resolvedTheme = useMemo(
+    () =>
+      resolveTheme(
+        preferences.themeId,
+        preferences.customTheme,
+        preferences.customThemeIsDark
+      ),
+    [preferences.themeId, preferences.customTheme, preferences.customThemeIsDark]
+  );
 
   const allLayouts = useMemo(
     () => getAllLayouts(store.customLayouts),
@@ -83,21 +93,22 @@ export default function App() {
 
   // Apply active theme CSS tokens & font scales
   useEffect(() => {
-    const { tokens, isDark } = resolveTheme(
-      preferences.themeId,
-      preferences.customTheme,
-      preferences.customThemeIsDark
-    );
     applyThemeToDocument(
-      tokens,
-      isDark,
+      resolvedTheme.tokens,
+      resolvedTheme.isDark,
       preferences.promptFontScale,
       preferences.legendFontScale
     );
+    if (preferences.themeId !== 'custom') {
+      if (resolvedTheme.isDark) {
+        setLastDarkThemeId(preferences.themeId);
+      } else {
+        setLastLightThemeId(preferences.themeId);
+      }
+    }
   }, [
+    resolvedTheme,
     preferences.themeId,
-    preferences.customTheme,
-    preferences.customThemeIsDark,
     preferences.promptFontScale,
     preferences.legendFontScale,
   ]);
@@ -108,6 +119,12 @@ export default function App() {
       preferences: { ...prev.preferences, ...patch },
     }));
   }, []);
+
+  const handleToggleThemeMode = useCallback(() => {
+    updatePreferences({
+      themeId: resolvedTheme.isDark ? lastLightThemeId : lastDarkThemeId,
+    });
+  }, [resolvedTheme.isDark, lastLightThemeId, lastDarkThemeId, updatePreferences]);
 
   const handleChangeTypingLang = useCallback((lang: LanguageCode) => {
     setStore((prev) => {
@@ -333,13 +350,6 @@ export default function App() {
     }));
   }, []);
 
-  const handleImportJson = useCallback((raw: string): boolean => {
-    const validated = validateImportedStore(raw);
-    if (!validated) return false;
-    setStore(validated);
-    return true;
-  }, []);
-
   const certLayout = certResult
     ? getLayoutById(certResult.layoutId, store.customLayouts)
     : activeLayout;
@@ -349,7 +359,9 @@ export default function App() {
       <TopBar
         t={t}
         activeTab={activeTab}
+        isDark={resolvedTheme.isDark}
         onSelectTab={setActiveTab}
+        onToggleThemeMode={handleToggleThemeMode}
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
@@ -369,7 +381,7 @@ export default function App() {
         onToggleSound={() => updatePreferences({ soundEnabled: !preferences.soundEnabled })}
       />
 
-      <main className="no-print mx-auto w-full max-w-[1360px] flex-1 px-5 py-6 sm:px-8 sm:py-8">
+      <main className="no-print mx-auto w-full max-w-[1360px] flex-1 px-5 py-3 sm:px-8 sm:py-4">
         {activeTab === 'practice' && (
           <PracticeWorkspace
             t={t}
@@ -379,6 +391,7 @@ export default function App() {
             profileName={activeProfile.name}
             customTexts={store.customTexts}
             onChangeDuration={(sec) => updatePreferences({ speedDurationSec: sec })}
+            onUpdatePreferences={updatePreferences}
             onSaveCustomText={handleSaveCustomText}
             onDeleteCustomText={handleDeleteCustomText}
             onCompleteTest={(res) => handleRecordResult(res, false)}
@@ -394,6 +407,7 @@ export default function App() {
             profileId={activeProfile.id}
             profileName={activeProfile.name}
             completedLessons={activeProfile.completedLessons}
+            onUpdatePreferences={updatePreferences}
             onCompleteLesson={(res, passed) => handleRecordResult(res, passed)}
             onPrintCertificate={(res) => setCertResult(res)}
           />
@@ -437,14 +451,23 @@ export default function App() {
 
       {/* Quiet minimal footer */}
       <footer
-        className="no-print border-t px-5 py-4 text-center text-xs sm:px-8"
+        className="no-print border-t px-5 py-3 text-center text-xs sm:px-8"
         style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
       >
-        <span>{t.brand}</span>
-        <span className="mx-2" aria-hidden="true">·</span>
-        <span>{activeLayout.name[preferences.uiLang]}</span>
-        <span className="mx-2" aria-hidden="true">·</span>
-        <span>{activeProfile.name}</span>
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span>{t.brand}</span>
+          <span aria-hidden="true">·</span>
+          <span>{activeLayout.name[preferences.uiLang]}</span>
+          <span aria-hidden="true">·</span>
+          <span>{activeProfile.name}</span>
+          <span aria-hidden="true">·</span>
+          <span dir="rtl" className="font-medium" style={{ color: 'var(--text)' }}>
+            گەشەی پێدراوە لەلایەن{' '}
+            <span className="font-semibold" style={{ color: 'var(--accent)' }}>
+              ئەندازیار کەیفی
+            </span>
+          </span>
+        </div>
       </footer>
 
       {settingsOpen && (
@@ -459,8 +482,6 @@ export default function App() {
           onSelectProfile={(id) => setStore((prev) => ({ ...prev, activeProfileId: id }))}
           onCreateProfile={handleCreateProfile}
           onUpdateGoals={handleUpdateGoals}
-          onExportJson={() => exportStoreToJson(store)}
-          onImportJson={handleImportJson}
         />
       )}
 

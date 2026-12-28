@@ -1,4 +1,4 @@
-import { AppPreferences, AppStoreData, Profile } from '../types';
+import { AppPreferences, AppStoreData, Profile, PromptStyleOptions } from '../types';
 import { DEFAULT_CUSTOM_THEME } from '../data/themes';
 
 const STORAGE_KEY = 'kurdkey_studio_data_v1';
@@ -23,6 +23,15 @@ export function createDefaultProfile(name = 'نووسەری کورد'): Profile 
   };
 }
 
+export const DEFAULT_PROMPT_STYLE: PromptStyleOptions = {
+  textColor: '',
+  correctColor: '',
+  errorColor: '',
+  fontWeight: '400',
+  textAlign: 'auto',
+  lineHeight: 'normal',
+};
+
 export const DEFAULT_PREFERENCES: AppPreferences = {
   uiLang: 'ku', // Default UI: Central Kurdish (Sorani)
   typingLang: 'ku', // Default typing language: Central Kurdish
@@ -45,6 +54,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   customThemeIsDark: true,
   promptFontScale: 1,
   legendFontScale: 1,
+  promptStyle: { ...DEFAULT_PROMPT_STYLE },
 };
 
 export function createDefaultStore(): AppStoreData {
@@ -88,6 +98,10 @@ export function loadStore(): AppStoreData {
         customTheme: {
           ...DEFAULT_CUSTOM_THEME,
           ...(parsed.preferences?.customTheme ?? {}),
+        },
+        promptStyle: {
+          ...DEFAULT_PROMPT_STYLE,
+          ...(parsed.preferences?.promptStyle ?? {}),
         },
       },
     };
@@ -139,6 +153,10 @@ export function validateImportedStore(raw: string): AppStoreData | null {
         customTheme: {
           ...DEFAULT_CUSTOM_THEME,
           ...(parsed.preferences?.customTheme ?? {}),
+        },
+        promptStyle: {
+          ...DEFAULT_PROMPT_STYLE,
+          ...(parsed.preferences?.promptStyle ?? {}),
         },
       },
     };

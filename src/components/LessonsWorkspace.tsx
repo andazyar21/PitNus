@@ -14,6 +14,7 @@ interface LessonsWorkspaceProps {
   profileId: string;
   profileName: string;
   completedLessons: string[];
+  onUpdatePreferences?: (patch: Partial<AppPreferences>) => void;
   onCompleteLesson: (result: TestResult, passed: boolean) => void;
   onPrintCertificate: (result: TestResult) => void;
 }
@@ -31,6 +32,7 @@ export function LessonsWorkspace({
   profileId,
   profileName,
   completedLessons,
+  onUpdatePreferences,
   onCompleteLesson,
   onPrintCertificate,
 }: LessonsWorkspaceProps) {
@@ -170,6 +172,7 @@ export function LessonsWorkspace({
               : t.lessons.nextLesson
           }
           onPrintCertificate={onPrintCertificate}
+          onUpdatePreferences={onUpdatePreferences}
         />
       </div>
     );
