@@ -5,15 +5,15 @@
   --bg: #f2f4f7;
   --surface: #ffffff;
   --surface-2: #e8edf3;
-  --border: #bcc6d4;
-  --text: #0b0f17;
-  --text-muted: #2d3748;
+  --border: #aeb9ca;
+  --text: #05080f;
+  --text-muted: #1e293b;
   --chassis: #dce2eb;
-  --chassis-border: #b8c3d1;
+  --chassis-border: #aeb9ca;
   --keycap: #ffffff;
   --keycap-lip: #a9b5c7;
-  --keycap-text: #0b0f17;
-  --keycap-sub: #334155;
+  --keycap-text: #05080f;
+  --keycap-sub: #1e293b;
   --keycap-mod: #e4eaf2;
   --accent: #0f5484;
   --accent-soft: rgba(15, 84, 132, 0.12);
@@ -105,8 +105,8 @@ html:not(.dark) .keycap {
   border: 1px solid rgba(15, 23, 42, 0.16);
 }
 
-html:not(.dark) input::placeholder,
-html:not(.dark) textarea::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--text-muted);
   opacity: 0.78;
 }

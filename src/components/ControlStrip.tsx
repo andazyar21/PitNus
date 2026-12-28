@@ -58,10 +58,10 @@ export function ControlStrip({
                     key={lang}
                     type="button"
                     onClick={() => onChangeUiLang(lang)}
-                    className="shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:text-xs"
+                    className="shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs"
                     style={{
-                      backgroundColor: active ? 'var(--surface-2)' : 'transparent',
-                      color: active ? 'var(--text)' : 'var(--text-muted)',
+                      backgroundColor: active ? 'var(--accent)' : 'transparent',
+                      color: active ? 'var(--accent-text)' : 'var(--text-muted)',
                     }}
                   >
                     {lang === 'ku'
