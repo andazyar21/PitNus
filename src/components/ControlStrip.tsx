@@ -36,16 +36,16 @@ export function ControlStrip({
         borderColor: 'var(--border)',
       }}
     >
-      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-5 gap-y-2.5 px-5 py-2.5 sm:px-8">
+      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 sm:px-6 lg:gap-x-5 lg:px-8">
         {/* Left group: Typing language + layout selector */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
           {/* Typing Language */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+          <div className="flex min-w-0 max-w-full items-center gap-1.5 sm:gap-2">
+            <span className="hidden text-xs whitespace-nowrap sm:inline" style={{ color: 'var(--text-muted)' }}>
               {t.toolbar.typingLang}
             </span>
             <div
-              className="flex items-center gap-0.5 rounded-lg p-0.5"
+              className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg p-0.5"
               style={{ backgroundColor: 'var(--bg)' }}
               role="group"
               aria-label={t.toolbar.typingLang}
@@ -57,7 +57,7 @@ export function ControlStrip({
                     key={lang}
                     type="button"
                     onClick={() => onChangeTypingLang(lang)}
-                    className="shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+                    className="shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs"
                     style={{
                       backgroundColor: active ? 'var(--accent)' : 'transparent',
                       color: active ? 'var(--accent-text)' : 'var(--text-muted)',
@@ -73,12 +73,12 @@ export function ControlStrip({
           <span className="hidden h-4 w-px sm:inline-block" style={{ backgroundColor: 'var(--border)' }} aria-hidden="true" />
 
           {/* Layout Selector */}
-          <label className="flex items-center gap-2">
+          <label className="flex min-w-0 max-w-full items-center gap-1.5 sm:gap-2">
             <Keyboard className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
             <select
               value={preferences.activeLayoutId}
               onChange={(e) => onChangeLayout(e.target.value)}
-              className="max-w-[230px] cursor-pointer truncate rounded-lg border px-2.5 py-1 text-xs font-medium focus-visible:outline-2"
+              className="min-w-0 max-w-[180px] cursor-pointer truncate rounded-lg border px-2 py-1 text-xs font-medium focus-visible:outline-2 sm:max-w-[230px] sm:px-2.5"
               style={{
                 backgroundColor: 'var(--bg)',
                 borderColor: 'var(--border)',
@@ -119,7 +119,7 @@ export function ControlStrip({
             <select
               value={preferences.strictRule}
               onChange={(e) => onChangeRule(e.target.value as StrictRule)}
-              className="cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium focus-visible:outline-2"
+              className="cursor-pointer rounded-lg border px-2 py-1 text-xs font-medium focus-visible:outline-2 sm:px-2.5"
               style={{
                 backgroundColor: 'var(--bg)',
                 borderColor: 'var(--border)',
@@ -138,7 +138,7 @@ export function ControlStrip({
         </div>
 
         {/* Right group: Sound toggle + UI Language switcher */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onToggleSound}
@@ -158,13 +158,13 @@ export function ControlStrip({
             <span>{preferences.soundEnabled ? t.toolbar.soundOn : t.toolbar.soundOff}</span>
           </button>
 
-          <span className="h-4 w-px" style={{ backgroundColor: 'var(--border)' }} aria-hidden="true" />
+          <span className="hidden h-4 w-px sm:inline-block" style={{ backgroundColor: 'var(--border)' }} aria-hidden="true" />
 
           {/* UI Language Switcher */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 max-w-full items-center gap-1.5">
             <Globe className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
             <div
-              className="flex items-center gap-0.5 rounded-lg p-0.5"
+              className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg p-0.5"
               style={{ backgroundColor: 'var(--bg)' }}
               role="group"
               aria-label={t.toolbar.uiLang}
@@ -176,7 +176,7 @@ export function ControlStrip({
                     key={lang}
                     type="button"
                     onClick={() => onChangeUiLang(lang)}
-                    className="shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors"
+                    className="shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:text-xs"
                     style={{
                       backgroundColor: active ? 'var(--surface-2)' : 'transparent',
                       color: active ? 'var(--text)' : 'var(--text-muted)',

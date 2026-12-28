@@ -107,22 +107,22 @@ export const THEME_PRESETS: ThemePreset[] = [
     tokens: {
       bg: '#f2f4f7',
       surface: '#ffffff',
-      surface2: '#e9edf2',
-      border: '#d3dae4',
-      text: '#141922',
-      textMuted: '#586375',
-      chassis: '#dde3eb',
-      chassisBorder: '#c4cdd9',
-      keycap: '#fbfcfd',
-      keycapLip: '#b8c3d1',
-      keycapText: '#18202c',
-      keycapSub: '#6a7689',
-      keycapMod: '#e7ecf2',
-      accent: '#1d6fa5',
+      surface2: '#e8edf3',
+      border: '#bcc6d4',
+      text: '#0b0f17',
+      textMuted: '#2d3748',
+      chassis: '#dce2eb',
+      chassisBorder: '#b8c3d1',
+      keycap: '#ffffff',
+      keycapLip: '#a9b5c7',
+      keycapText: '#0b0f17',
+      keycapSub: '#334155',
+      keycapMod: '#e4eaf2',
+      accent: '#0f5484',
       accentText: '#ffffff',
-      correct: '#188a4e',
-      error: '#c93838',
-      hint: '#2072d1',
+      correct: '#0e6f3d',
+      error: '#a82020',
+      hint: '#1455a8',
     },
   },
   {
@@ -137,23 +137,23 @@ export const THEME_PRESETS: ThemePreset[] = [
     isDark: false,
     tokens: {
       bg: '#f4efe6',
-      surface: '#fcf9f3',
-      surface2: '#ebe3d5',
-      border: '#d7cbb7',
-      text: '#221d17',
-      textMuted: '#6a5f51',
-      chassis: '#e3d9c8',
-      chassisBorder: '#c9bc9f',
+      surface: '#fffdfa',
+      surface2: '#eae1d2',
+      border: '#c4b49a',
+      text: '#17120c',
+      textMuted: '#3f3428',
+      chassis: '#e0d5c3',
+      chassisBorder: '#beaf95',
       keycap: '#fffdf9',
-      keycapLip: '#bfb19a',
-      keycapText: '#221d17',
-      keycapSub: '#7b6e5e',
-      keycapMod: '#ece4d6',
-      accent: '#9c5a2c',
+      keycapLip: '#b0a087',
+      keycapText: '#17120c',
+      keycapSub: '#4a3e30',
+      keycapMod: '#e9e0d0',
+      accent: '#7d4219',
       accentText: '#ffffff',
-      correct: '#267d4f',
-      error: '#be3b33',
-      hint: '#2d6ea8',
+      correct: '#19613b',
+      error: '#99241d',
+      hint: '#1d5488',
     },
   },
   {
@@ -211,7 +211,10 @@ export function resolveTheme(
   if (themeId === 'custom') {
     return { tokens: customTheme, isDark: customThemeIsDark };
   }
-  const preset = THEME_PRESETS.find((t) => t.id === themeId) ?? THEME_PRESETS[0];
+  const preset =
+    THEME_PRESETS.find((t) => t.id === themeId) ??
+    THEME_PRESETS.find((t) => t.id === 'nordic-pbt') ??
+    THEME_PRESETS[0];
   return { tokens: preset.tokens, isDark: preset.isDark };
 }
 

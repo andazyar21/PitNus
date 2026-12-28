@@ -49,9 +49,9 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   showPhoneticHint: true,
   strictRule: 'standard',
   speedDurationSec: 30,
-  themeId: 'obsidian-tactile', // Default: modern dark mechanical keyboard theme
+  themeId: 'nordic-pbt', // Default: crisp high-contrast light theme
   customTheme: DEFAULT_CUSTOM_THEME,
-  customThemeIsDark: true,
+  customThemeIsDark: false,
   promptFontScale: 1,
   legendFontScale: 1,
   promptStyle: { ...DEFAULT_PROMPT_STYLE },
@@ -81,6 +81,26 @@ export function loadStore(): AppStoreData {
     if (!Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
       return fallback;
     }
+    const LIGHT_DEFAULT_MIGRATED_KEY = 'pitnus_default_light_applied_v1';
+    const mergedPrefs: AppPreferences = {
+      ...DEFAULT_PREFERENCES,
+      ...(parsed.preferences ?? {}),
+      customTheme: {
+        ...DEFAULT_CUSTOM_THEME,
+        ...(parsed.preferences?.customTheme ?? {}),
+      },
+      promptStyle: {
+        ...DEFAULT_PROMPT_STYLE,
+        ...(parsed.preferences?.promptStyle ?? {}),
+      },
+    };
+    if (!window.localStorage.getItem(LIGHT_DEFAULT_MIGRATED_KEY)) {
+      window.localStorage.setItem(LIGHT_DEFAULT_MIGRATED_KEY, '1');
+      if (mergedPrefs.themeId === 'obsidian-tactile') {
+        mergedPrefs.themeId = 'nordic-pbt';
+        mergedPrefs.customThemeIsDark = false;
+      }
+    }
     return {
       version: 1,
       profiles: parsed.profiles,
@@ -92,18 +112,7 @@ export function loadStore(): AppStoreData {
       keyStats: parsed.keyStats && typeof parsed.keyStats === 'object' ? parsed.keyStats : {},
       customLayouts: Array.isArray(parsed.customLayouts) ? parsed.customLayouts : [],
       customTexts: Array.isArray(parsed.customTexts) ? parsed.customTexts : [],
-      preferences: {
-        ...DEFAULT_PREFERENCES,
-        ...(parsed.preferences ?? {}),
-        customTheme: {
-          ...DEFAULT_CUSTOM_THEME,
-          ...(parsed.preferences?.customTheme ?? {}),
-        },
-        promptStyle: {
-          ...DEFAULT_PROMPT_STYLE,
-          ...(parsed.preferences?.promptStyle ?? {}),
-        },
-      },
+      preferences: mergedPrefs,
     };
   } catch {
     return createDefaultStore();

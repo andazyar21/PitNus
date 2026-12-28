@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Trash2, Play, Plus } from 'lucide-react';
 import { TranslationDict } from '../data/i18n';
 import { getPassagesByMode } from '../data/content';
+import { GeneratedTextResult, generateUniqueText } from '../data/infiniteTexts';
 import {
   AppPreferences,
   CustomTextSnippet,
@@ -45,6 +46,8 @@ export function PracticeWorkspace({
 }: PracticeWorkspaceProps) {
   const [mode, setMode] = useState<PracticeMode>('speed');
   const [passageIndex, setPassageIndex] = useState<number>(0);
+  const [generatedPassage, setGeneratedPassage] = useState<GeneratedTextResult | null>(null);
+  const [generatedCount, setGeneratedCount] = useState<number>(0);
   const [draftTitle, setDraftTitle] = useState<string>('');
   const [draftText, setDraftText] = useState<string>('');
   const [activeCustomText, setActiveCustomText] = useState<string>('');
@@ -78,6 +81,11 @@ export function PracticeWorkspace({
     return getPassagesByMode(layout.language, mode);
   }, [layout.language, mode]);
 
+  useEffect(() => {
+    setGeneratedPassage(null);
+    setPassageIndex(0);
+  }, [layout.language]);
+
   const currentPassage = availablePassages.length > 0
     ? availablePassages[passageIndex % availablePassages.length]
     : null;
@@ -85,20 +93,28 @@ export function PracticeWorkspace({
   const targetText =
     mode === 'custom'
       ? activeCustomText || draftText.trim()
-      : currentPassage?.text ?? '';
+      : generatedPassage?.text ?? currentPassage?.text ?? '';
 
   const titleLabel =
     mode === 'custom'
       ? activeCustomTitle || t.practice.modes.custom
-      : currentPassage?.title[preferences.uiLang] ?? t.practice.modes[mode];
+      : generatedPassage?.label ?? currentPassage?.title[preferences.uiLang] ?? t.practice.modes[mode];
 
   const subtitleLabel =
-    mode !== 'custom' && currentPassage?.author
+    mode !== 'custom' && !generatedPassage && currentPassage?.author
       ? `${t.practice.byAuthor} ${currentPassage.author[preferences.uiLang]}`
       : undefined;
 
   const handleNextText = () => {
-    setPassageIndex((i) => i + 1);
+    if (mode === 'custom') return;
+    const nextSeq = generatedCount + 1;
+    const existingTexts = [
+      ...availablePassages.map((p) => p.text),
+      ...(generatedPassage ? [generatedPassage.text] : []),
+    ];
+    const next = generateUniqueText(layout.language, mode, existingTexts, nextSeq);
+    setGeneratedCount(nextSeq);
+    setGeneratedPassage(next);
   };
 
   const handleSaveSnippet = (e: React.FormEvent) => {
@@ -117,9 +133,9 @@ export function PracticeWorkspace({
   return (
     <div className="space-y-3">
       {/* Mode Selector & Duration Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
         <div
-          className="flex flex-wrap items-center gap-1 rounded-xl p-1"
+          className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl p-1"
           style={{ backgroundColor: 'var(--surface)' }}
           role="tablist"
         >
@@ -134,8 +150,9 @@ export function PracticeWorkspace({
                 onClick={() => {
                   setMode(m);
                   setPassageIndex(0);
+                  setGeneratedPassage(null);
                 }}
-                className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors sm:px-3.5 sm:text-xs"
                 style={{
                   backgroundColor: active ? 'var(--accent)' : 'transparent',
                   color: active ? 'var(--accent-text)' : 'var(--text-muted)',
@@ -149,12 +166,12 @@ export function PracticeWorkspace({
 
         {/* Speed Test Duration Picker */}
         {mode === 'speed' && (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex max-w-full flex-wrap items-center gap-1.5 text-xs sm:gap-2">
             <span className="whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
               {t.practice.duration}:
             </span>
             <div
-              className="flex flex-wrap items-center gap-0.5 rounded-lg p-0.5"
+              className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg p-0.5"
               style={{ backgroundColor: 'var(--surface)' }}
             >
               <button
@@ -223,12 +240,15 @@ export function PracticeWorkspace({
         {mode !== 'speed' && mode !== 'custom' && availablePassages.length > 1 && (
           <div className="flex flex-wrap items-center gap-1.5">
             {availablePassages.map((p, idx) => {
-              const active = idx === passageIndex % availablePassages.length;
+              const active = !generatedPassage && idx === passageIndex % availablePassages.length;
               return (
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setPassageIndex(idx)}
+                  onClick={() => {
+                    setGeneratedPassage(null);
+                    setPassageIndex(idx);
+                  }}
                   className="cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors"
                   style={{
                     backgroundColor: active ? 'var(--surface-2)' : 'var(--surface)',

@@ -91,7 +91,7 @@ export function LessonsWorkspace({
             <span>{t.lessons.backToList}</span>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {activeLesson.drills.map((_, i) => (
               <button
                 key={i}
@@ -181,7 +181,7 @@ export function LessonsWorkspace({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold" style={{ color: 'var(--text)' }}>
+        <h1 className="font-display text-xl font-bold sm:text-2xl" style={{ color: 'var(--text)' }}>
           {t.lessons.heading}
         </h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>

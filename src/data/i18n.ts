@@ -101,6 +101,8 @@ export interface TranslationDict {
     byAuthor: string;
     phonetic: string;
     listen: string;
+    readText: string;
+    stopReading: string;
     capsWarning: string;
     boxStyle: {
       button: string;
@@ -396,6 +398,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       byAuthor: 'نووسینی',
       phonetic: 'خوێندنەوە',
       listen: 'گوێگرتن',
+      readText: 'خوێندنەوەی دەق',
+      stopReading: 'وەستاندن',
       capsWarning: 'Caps Lock چالاکە',
       boxStyle: {
         button: 'دەستکاری',
@@ -690,6 +694,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       byAuthor: 'نڤیسینا',
       phonetic: 'دەنگ',
       listen: 'گوهلێبوون',
+      readText: 'خواندنا نڤیسینێ',
+      stopReading: 'ڕاوەستاندن',
       capsWarning: 'Caps Lock ڤەکرییە',
       boxStyle: {
         button: 'دەستکاری',
@@ -984,6 +990,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       byAuthor: 'ji aliyê',
       phonetic: 'Deng',
       listen: 'Guhdarî',
+      readText: 'Nivîsê bixwîne',
+      stopReading: 'Rawestîne',
       capsWarning: 'Caps Lock vekirî ye',
       boxStyle: {
         button: 'Biguhere',
@@ -1278,6 +1286,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       byAuthor: 'بقلم',
       phonetic: 'النطق',
       listen: 'استماع',
+      readText: 'قراءة النص',
+      stopReading: 'إيقاف',
       capsWarning: 'Caps Lock مفعل',
       boxStyle: {
         button: 'تخصيص',
@@ -1572,6 +1582,8 @@ export const I18N: Record<LanguageCode, TranslationDict> = {
       byAuthor: 'by',
       phonetic: 'Sound',
       listen: 'Hear',
+      readText: 'Read Text',
+      stopReading: 'Stop',
       capsWarning: 'Caps Lock is on',
       boxStyle: {
         button: 'Customize',

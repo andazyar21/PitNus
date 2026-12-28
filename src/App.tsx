@@ -381,7 +381,7 @@ export default function App() {
         onToggleSound={() => updatePreferences({ soundEnabled: !preferences.soundEnabled })}
       />
 
-      <main className="no-print mx-auto w-full max-w-[1360px] flex-1 px-5 py-3 sm:px-8 sm:py-4">
+      <main className="no-print mx-auto w-full max-w-[1360px] flex-1 px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
         {activeTab === 'practice' && (
           <PracticeWorkspace
             t={t}

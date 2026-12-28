@@ -320,11 +320,11 @@ export function GamesWorkspace({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold" style={{ color: 'var(--text)' }}>
+        <h1 className="font-display text-xl font-bold sm:text-2xl" style={{ color: 'var(--text)' }}>
           {t.games.heading}
         </h1>
 
-        <div className="flex items-center gap-1 rounded-xl p-1" style={{ backgroundColor: 'var(--surface)' }}>
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl p-1" style={{ backgroundColor: 'var(--surface)' }}>
           <button
             type="button"
             onClick={() => setGameType('rain')}
@@ -352,10 +352,10 @@ export function GamesWorkspace({
 
       {/* Game HUD */}
       <div
-        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border px-5 py-3"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 sm:gap-4 sm:px-5 sm:py-3"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <div className="flex flex-wrap items-center gap-6 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-xs sm:gap-6">
           <div>
             <span style={{ color: 'var(--text-muted)' }}>{t.games.score}: </span>
             <strong className="font-mono-num text-base" style={{ color: 'var(--accent)' }}>
@@ -427,7 +427,7 @@ export function GamesWorkspace({
       {/* Play Stage */}
       <div
         onClick={() => inputRef.current?.focus()}
-        className="relative h-[300px] w-full cursor-text overflow-hidden rounded-2xl border"
+        className="relative h-[230px] w-full cursor-text overflow-hidden rounded-2xl border sm:h-[300px]"
         style={{
           backgroundColor: 'var(--chassis)',
           borderColor: status === 'playing' ? 'var(--accent)' : 'var(--border)',
@@ -502,7 +502,7 @@ export function GamesWorkspace({
                 <div
                   key={w.id}
                   dir={layout.direction}
-                  className="font-script absolute -translate-x-1/2 rounded-lg border px-3 py-1 text-lg font-semibold shadow-sm transition-colors"
+                  className="font-script absolute -translate-x-1/2 whitespace-nowrap rounded-lg border px-2 py-0.5 text-sm font-semibold shadow-sm transition-colors sm:px-3 sm:py-1 sm:text-lg"
                   style={{
                     left: `${w.xPct}%`,
                     top: `${w.yPct}%`,
@@ -549,7 +549,7 @@ export function GamesWorkspace({
           <div className="flex h-full flex-col items-center justify-center gap-4 px-6">
             <div
               dir={layout.direction}
-              className="font-script text-5xl font-bold tracking-wide"
+              className="font-script max-w-full break-all text-center text-3xl font-bold tracking-wide sm:text-5xl"
             >
               {Array.from(sprintWord).map((ch, idx) => (
                 <span

@@ -110,7 +110,7 @@ export function StatsWorkspace({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold" style={{ color: 'var(--text)' }}>
+        <h1 className="font-display text-xl font-bold sm:text-2xl" style={{ color: 'var(--text)' }}>
           {t.stats.heading}
         </h1>
         {profileHistory.length > 0 && (
@@ -391,17 +391,17 @@ export function StatsWorkspace({
           className="overflow-x-auto rounded-2xl border lg:col-span-6"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-4" style={{ borderColor: 'var(--border)' }}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3.5 sm:px-5 sm:py-4" style={{ borderColor: 'var(--border)' }}>
             <h2 className="font-display text-sm font-semibold" style={{ color: 'var(--text)' }}>
               {t.stats.leaderboardTitle}
             </h2>
-            <div className="flex items-center gap-0.5 rounded-lg p-0.5" style={{ backgroundColor: 'var(--bg)' }}>
+            <div className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg p-0.5" style={{ backgroundColor: 'var(--bg)' }}>
               {(['all', 'ku', 'bad', 'kmr', 'ar', 'en'] as const).map((f) => (
                 <button
                   key={f}
                   type="button"
                   onClick={() => setBoardFilter(f)}
-                  className="cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium"
+                  className="shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium"
                   style={{
                     backgroundColor: boardFilter === f ? 'var(--surface-2)' : 'transparent',
                     color: boardFilter === f ? 'var(--text)' : 'var(--text-muted)',
@@ -418,7 +418,7 @@ export function StatsWorkspace({
               {t.stats.noData}
             </p>
           ) : (
-            <table className="w-full border-collapse text-xs">
+            <table className="w-full min-w-[360px] border-collapse text-xs">
               <thead>
                 <tr className="border-b" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
                   <th className="px-4 py-2.5 text-start font-semibold">{t.stats.rank}</th>
@@ -468,7 +468,7 @@ export function StatsWorkspace({
               {t.stats.noData}
             </p>
           ) : (
-            <table className="w-full border-collapse text-xs">
+            <table className="w-full min-w-[360px] border-collapse text-xs">
               <thead>
                 <tr className="border-b" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
                   <th className="px-4 py-2.5 text-start font-semibold">{t.stats.date}</th>

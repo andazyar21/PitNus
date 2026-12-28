@@ -144,11 +144,11 @@ export function TesterWorkspace({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold" style={{ color: 'var(--text)' }}>
+        <h1 className="font-display text-xl font-bold sm:text-2xl" style={{ color: 'var(--text)' }}>
           {t.tester.heading}
         </h1>
 
-        <div className="flex items-center gap-1 rounded-xl p-1" style={{ backgroundColor: 'var(--surface)' }}>
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl p-1" style={{ backgroundColor: 'var(--surface)' }}>
           {(['live', 'remap', 'shortcuts'] as TesterTab[]).map((tab) => {
             const active = subTab === tab;
             return (
@@ -174,7 +174,7 @@ export function TesterWorkspace({
         <div className="space-y-4">
           {/* Telemetry Readout Row */}
           <div
-            className="grid grid-cols-2 gap-4 rounded-2xl border p-5 sm:grid-cols-5"
+            className="grid grid-cols-2 gap-3 rounded-2xl border p-4 sm:grid-cols-3 sm:gap-4 sm:p-5 lg:grid-cols-5"
             style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
           >
             <div>
@@ -397,7 +397,7 @@ export function TesterWorkspace({
                 </p>
               ) : (
                 <>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
                     <label className="space-y-1 text-xs">
                       <span style={{ color: 'var(--text-muted)' }}>{t.tester.baseChar}</span>
                       <input

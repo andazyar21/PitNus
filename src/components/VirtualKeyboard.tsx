@@ -60,11 +60,11 @@ export function VirtualKeyboard({
   return (
     <div
       dir="ltr"
-      className="mx-auto w-full overflow-x-auto pb-1"
+      className="mx-auto w-full max-w-full overflow-x-auto pb-1"
       aria-label="Interactive mechanical keyboard"
     >
       <div
-        className={`mx-auto min-w-[680px] max-w-[980px] rounded-2xl border ${compact ? 'p-2.5 sm:p-3' : 'p-3 sm:p-4'}`}
+        className={`mx-auto min-w-[600px] max-w-[980px] rounded-2xl border sm:min-w-[680px] ${compact ? 'p-2 sm:p-3' : 'p-2.5 sm:p-4'}`}
         style={{
           backgroundColor: 'var(--chassis)',
           borderColor: 'var(--chassis-border)',

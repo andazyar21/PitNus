@@ -11,6 +11,8 @@ import {
   SlidersHorizontal,
   X,
   Check,
+  Loader2,
+  Square,
 } from 'lucide-react';
 import { TranslationDict } from '../data/i18n';
 import { findKeyForChar, getFingerForCode, getKeyOutput, LETTER_INFO_MAP } from '../data/layouts';
@@ -23,7 +25,7 @@ import {
   TestResult,
 } from '../types';
 import { DEFAULT_PROMPT_STYLE } from '../utils/storage';
-import { playCompleteChime, playErrorTone, playKeySound, speakLetterOrText } from '../utils/audio';
+import { playCompleteChime, playErrorTone, playKeySound, speakLetterOrText, stopSpeaking } from '../utils/audio';
 import {
   charsMatch,
   computeAccuracy,
@@ -115,6 +117,7 @@ export function TypingSession({
   const [showBoxOptions, setShowBoxOptions] = useState<boolean>(false);
   const [customTextOverride, setCustomTextOverride] = useState<string | null>(null);
   const [draftBoxText, setDraftBoxText] = useState<string>(targetText);
+  const [speechState, setSpeechState] = useState<'idle' | 'loading' | 'playing'>('idle');
 
   const effectiveText = customTextOverride ?? targetText;
   const promptStyle: PromptStyleOptions = preferences.promptStyle ?? DEFAULT_PROMPT_STYLE;
@@ -165,11 +168,19 @@ export function TypingSession({
     window.setTimeout(() => inputRef.current?.focus(), 20);
   }, []);
 
-  // Reset inline override when switching parent lesson or passage
+  // Reset inline override and stop speech when switching parent lesson or passage
   useEffect(() => {
     setCustomTextOverride(null);
     setDraftBoxText(targetText);
+    stopSpeaking();
+    setSpeechState('idle');
   }, [targetText]);
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
 
   // Keep active character scrolled inside compact box
   useEffect(() => {
@@ -365,7 +376,7 @@ export function TypingSession({
       if (preferences.speechEnabled && isCorrect) {
         const nextExpected = textRef.current[nextTyped.length];
         if (nextExpected && nextExpected !== ' ' && nextExpected !== expected) {
-          speakLetterOrText(nextExpected, layout.language);
+          speakLetterOrText(nextExpected, layout.language, { isLetter: true, preferLocal: true });
         }
       }
 
@@ -564,9 +575,9 @@ export function TypingSession({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
           <div className="text-center">
-            <div className="font-mono-num text-2xl font-semibold leading-none" style={{ color: 'var(--accent)' }}>
+            <div className="font-mono-num text-xl font-semibold leading-none sm:text-2xl" style={{ color: 'var(--accent)' }}>
               {finished && result ? result.wpm : liveWpm}
             </div>
             <div className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
@@ -574,7 +585,7 @@ export function TypingSession({
             </div>
           </div>
           <div className="text-center">
-            <div className="font-mono-num text-2xl font-semibold leading-none" style={{ color: 'var(--text)' }}>
+            <div className="font-mono-num text-xl font-semibold leading-none sm:text-2xl" style={{ color: 'var(--text)' }}>
               {finished && result ? result.accuracy : liveAccuracy}%
             </div>
             <div className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
@@ -583,7 +594,7 @@ export function TypingSession({
           </div>
           <div className="text-center">
             <div
-              className="font-mono-num text-2xl font-semibold leading-none"
+              className="font-mono-num text-xl font-semibold leading-none sm:text-2xl"
               style={{ color: errorCount > 0 ? 'var(--error)' : 'var(--text)' }}
             >
               {errorCount}
@@ -593,7 +604,7 @@ export function TypingSession({
             </div>
           </div>
           <div className="text-center">
-            <div className="font-mono-num text-2xl font-semibold leading-none" style={{ color: 'var(--text)' }}>
+            <div className="font-mono-num text-xl font-semibold leading-none sm:text-2xl" style={{ color: 'var(--text)' }}>
               {remainingSec !== null
                 ? `${Math.ceil(remainingSec)}s`
                 : `${Math.floor(elapsedSec)}s`}
@@ -614,7 +625,7 @@ export function TypingSession({
             }
           }}
           onAnimationEnd={() => setStageShake(false)}
-          className={`relative cursor-text rounded-2xl border px-4 py-3 transition-colors sm:px-5 sm:py-3.5 ${
+          className={`relative cursor-text rounded-2xl border px-3 py-2.5 transition-colors sm:px-5 sm:py-3.5 ${
             stageShake ? 'animate-error-shake' : ''
           }`}
           style={{
@@ -919,7 +930,7 @@ export function TypingSession({
               layout.language === 'en' || layout.language === 'kmr' ? 'font-mono-num' : 'font-script'
             }`}
             style={{
-              fontSize: `calc(20px * var(--prompt-scale))`,
+              fontSize: `calc(clamp(16px, 4.2vw, 20px) * var(--prompt-scale))`,
               fontWeight: Number(promptStyle.fontWeight),
               lineHeight: LINE_HEIGHT_MAP[promptStyle.lineHeight],
               textAlign:
@@ -996,7 +1007,7 @@ export function TypingSession({
 
               {/* Phonetic & Modifier Hint */}
               {nextChar && !notice && (
-                <span className="flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
+                <span className="flex flex-wrap items-center gap-1.5 sm:gap-2" style={{ color: 'var(--text-muted)' }}>
                   <span>·</span>
                   <span>
                     {t.practice.nextKey}:{' '}
@@ -1038,7 +1049,38 @@ export function TypingSession({
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (speechState !== 'idle') {
+                    stopSpeaking();
+                    setSpeechState('idle');
+                    return;
+                  }
+                  speakLetterOrText(effectiveText, layout.language, {
+                    isLetter: false,
+                    onStateChange: setSpeechState,
+                  });
+                }}
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors hover:opacity-85"
+                style={{
+                  backgroundColor: speechState !== 'idle' ? 'var(--accent-soft)' : 'var(--bg)',
+                  borderColor: speechState !== 'idle' ? 'var(--accent)' : 'var(--border)',
+                  color: speechState !== 'idle' ? 'var(--accent)' : 'var(--text)',
+                }}
+                title={speechState !== 'idle' ? t.practice.stopReading : t.practice.readText}
+              >
+                {speechState === 'loading' ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : speechState === 'playing' ? (
+                  <Square className="h-3 w-3 fill-current" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{speechState !== 'idle' ? t.practice.stopReading : t.practice.readText}</span>
+              </button>
               <button
                 type="button"
                 onClick={(e) => {

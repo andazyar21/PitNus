@@ -18,12 +18,12 @@ export function HandGuide({ activeFinger, secondaryFinger = null, uiLang }: Hand
 
   return (
     <div
-      className="flex flex-wrap items-center justify-center gap-6 px-4 py-2"
+      className="flex flex-wrap items-center justify-center gap-3 px-2 py-2 sm:gap-6 sm:px-4"
       dir="ltr"
       aria-label={activeFinger !== null ? FINGER_ZONE_COLORS[activeFinger].name[uiLang] : 'Hand guide'}
     >
       {/* Left Hand */}
-      <svg width="118" height="72" viewBox="0 0 118 72" fill="none" aria-hidden="true">
+      <svg className="h-auto w-[78px] shrink-0 sm:w-[106px] lg:w-[118px]" viewBox="0 0 118 72" fill="none" aria-hidden="true">
         {/* Palm */}
         <path
           d="M22 46 C22 36, 78 36, 82 46 L82 64 C82 68, 76 70, 52 70 C28 70, 22 68, 22 64 Z"
@@ -95,7 +95,7 @@ export function HandGuide({ activeFinger, secondaryFinger = null, uiLang }: Hand
       </svg>
 
       {/* Active Finger Caption */}
-      <div className="min-w-[140px] text-center" dir={uiLang === 'en' || uiLang === 'kmr' ? 'ltr' : 'rtl'}>
+      <div className="min-w-0 max-w-[140px] flex-1 text-center sm:min-w-[140px] sm:max-w-none sm:flex-none" dir={uiLang === 'en' || uiLang === 'kmr' ? 'ltr' : 'rtl'}>
         <div
           className="text-xs font-semibold transition-colors"
           style={{
@@ -122,7 +122,7 @@ export function HandGuide({ activeFinger, secondaryFinger = null, uiLang }: Hand
       </div>
 
       {/* Right Hand */}
-      <svg width="118" height="72" viewBox="0 0 118 72" fill="none" aria-hidden="true">
+      <svg className="h-auto w-[78px] shrink-0 sm:w-[106px] lg:w-[118px]" viewBox="0 0 118 72" fill="none" aria-hidden="true">
         {/* Palm */}
         <path
           d="M36 46 C36 36, 92 36, 96 46 L96 64 C96 68, 90 70, 66 70 C42 70, 36 68, 36 64 Z"

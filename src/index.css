@@ -2,28 +2,28 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #0e1116;
-  --surface: #151a22;
-  --surface-2: #1c232e;
-  --border: #27303f;
-  --text: #f1f4f9;
-  --text-muted: #8b95a7;
-  --chassis: #12161d;
-  --chassis-border: #283242;
-  --keycap: #202733;
-  --keycap-lip: #0c0f14;
-  --keycap-text: #eef2f7;
-  --keycap-sub: #7f8a9d;
-  --keycap-mod: #19202b;
-  --accent: #e5a03e;
-  --accent-soft: rgba(229, 160, 62, 0.14);
-  --accent-text: #0e1116;
-  --correct: #2fbf71;
-  --correct-soft: rgba(47, 191, 113, 0.14);
-  --error: #e85d5d;
-  --error-soft: rgba(232, 93, 93, 0.16);
-  --hint: #4da3ff;
-  --hint-soft: rgba(77, 163, 255, 0.16);
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface-2: #e8edf3;
+  --border: #bcc6d4;
+  --text: #0b0f17;
+  --text-muted: #2d3748;
+  --chassis: #dce2eb;
+  --chassis-border: #b8c3d1;
+  --keycap: #ffffff;
+  --keycap-lip: #a9b5c7;
+  --keycap-text: #0b0f17;
+  --keycap-sub: #334155;
+  --keycap-mod: #e4eaf2;
+  --accent: #0f5484;
+  --accent-soft: rgba(15, 84, 132, 0.12);
+  --accent-text: #ffffff;
+  --correct: #0e6f3d;
+  --correct-soft: rgba(14, 111, 61, 0.12);
+  --error: #a82020;
+  --error-soft: rgba(168, 32, 32, 0.12);
+  --hint: #1455a8;
+  --hint-soft: rgba(20, 85, 168, 0.12);
   --font-display: "Vazirmatn", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Vazirmatn", "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -48,6 +48,12 @@ html[dir="ltr"] {
   box-sizing: border-box;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   background-color: var(--bg);
@@ -56,6 +62,13 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
+}
+
+button,
+a,
+select,
+input {
+  touch-action: manipulation;
 }
 
 select option {
@@ -89,7 +102,13 @@ select option {
 }
 
 html:not(.dark) .keycap {
-  border: 1px solid rgba(15, 23, 42, 0.1);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.78;
 }
 
 .keycap-error-active,

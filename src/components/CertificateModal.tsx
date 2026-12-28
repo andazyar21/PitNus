@@ -27,25 +27,25 @@ export function CertificateModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-2.5 backdrop-blur-sm sm:p-4"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-4xl space-y-4 rounded-2xl border p-5"
+        className="w-full max-w-4xl space-y-4 rounded-2xl border p-3.5 sm:p-5"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         {/* Non-print toolbar */}
-        <div className="no-print flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <label className="text-xs" style={{ color: 'var(--text-muted)' }}>
+        <div className="no-print flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-none">
+            <label className="text-xs whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
               {t.cert.editName}:
             </label>
             <input
               type="text"
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
-              className="rounded-lg border px-3 py-1.5 text-sm font-medium focus-visible:outline-2"
+              className="min-w-0 flex-1 rounded-lg border px-3 py-1.5 text-sm font-medium focus-visible:outline-2 sm:w-52 sm:flex-none"
               style={{
                 backgroundColor: 'var(--bg)',
                 borderColor: 'var(--border)',
@@ -58,7 +58,7 @@ export function CertificateModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold sm:px-4"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
@@ -79,48 +79,48 @@ export function CertificateModal({
         {/* Printable Framed Certificate */}
         <div
           id="printable-certificate"
-          className="rounded-xl border-2 border-[#b89242] bg-[#fcfaf4] p-8 text-[#1a1d24] sm:p-12"
+          className="rounded-xl border-2 border-[#b89242] bg-[#fcfaf4] p-4 text-[#1a1d24] sm:p-8 lg:p-12"
           dir={uiLang === 'en' || uiLang === 'kmr' ? 'ltr' : 'rtl'}
         >
-          <div className="border border-[#d8c494] p-6 text-center sm:p-10">
-            <div className="text-xs font-semibold tracking-wider text-[#8c6c2a]">
+          <div className="border border-[#d8c494] p-4 text-center sm:p-6 lg:p-10">
+            <div className="text-[11px] font-semibold tracking-wider text-[#8c6c2a] sm:text-xs">
               {t.cert.subtitle}
             </div>
-            <h2 className="font-display mt-3 text-3xl font-bold text-[#14171d] sm:text-4xl">
+            <h2 className="font-display mt-3 text-xl font-bold text-[#14171d] sm:text-3xl lg:text-4xl">
               {t.cert.title}
             </h2>
-            <div className="mx-auto my-5 h-[2px] w-24 bg-[#b89242]" />
+            <div className="mx-auto my-4 h-[2px] w-20 bg-[#b89242] sm:my-5 sm:w-24" />
 
-            <p className="text-sm text-[#575c68]">{t.cert.awardedTo}</p>
-            <div className="font-display mt-2 text-3xl font-bold text-[#9c6f19]">
+            <p className="text-xs text-[#575c68] sm:text-sm">{t.cert.awardedTo}</p>
+            <div className="font-display mt-2 break-words text-xl font-bold text-[#9c6f19] sm:text-3xl">
               {recipientName || result.profileName}
             </div>
-            <p className="mt-3 text-sm text-[#4a4f5a]">
+            <p className="mt-3 text-xs text-[#4a4f5a] sm:text-sm">
               {t.cert.hasCompleted} — <strong>{layout.name[uiLang]}</strong>
             </p>
 
-            <div className="mx-auto mt-8 grid max-w-2xl grid-cols-3 gap-4 border-y border-[#dfd4ba] py-5">
+            <div className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-3 border-y border-[#dfd4ba] py-4 sm:mt-8 sm:grid-cols-3 sm:gap-4 sm:py-5">
               <div>
                 <div className="text-xs text-[#696f7d]">{t.cert.speed}</div>
-                <div className="font-mono-num mt-1 text-3xl font-bold text-[#14171d]">
+                <div className="font-mono-num mt-1 text-2xl font-bold text-[#14171d] sm:text-3xl">
                   {result.wpm} <span className="text-xs font-normal">WPM</span>
                 </div>
               </div>
               <div>
                 <div className="text-xs text-[#696f7d]">{t.cert.accuracy}</div>
-                <div className="font-mono-num mt-1 text-3xl font-bold text-[#1a7a47]">
+                <div className="font-mono-num mt-1 text-2xl font-bold text-[#1a7a47] sm:text-3xl">
                   {result.accuracy}%
                 </div>
               </div>
               <div>
                 <div className="text-xs text-[#696f7d]">{t.cert.gradeLabel}</div>
-                <div className="font-display mt-1 text-3xl font-bold text-[#9c6f19]">
+                <div className="font-display mt-1 text-2xl font-bold text-[#9c6f19] sm:text-3xl">
                   {result.grade}
                 </div>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-end justify-between gap-4 text-xs text-[#5d6370]">
+            <div className="mt-6 flex flex-wrap items-end justify-between gap-4 text-xs text-[#5d6370] sm:mt-8">
               <div className="text-start">
                 <div>{t.cert.dateLabel}: {formattedDate}</div>
                 <div className="font-mono-num mt-1">
