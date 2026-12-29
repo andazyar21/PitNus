@@ -1,0 +1,16 @@
+[package]
+name = "pitnus-keyboard"
+version = "1.0.0"
+description = "PitNus Keyboard — Kurdish, Arabic, and English typing studio and keyboard tester desktop app"
+authors = ["Eng. Kaify"]
+edition = "2021"
+
+[lib]
+name = "pitnus_keyboard_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

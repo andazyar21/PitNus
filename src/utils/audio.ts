@@ -8,7 +8,11 @@ function getAudioContext(): AudioContext | null {
   if (!audioCtx) {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (AudioCtx) {
-      audioCtx = new AudioCtx();
+      try {
+        audioCtx = new AudioCtx();
+      } catch {
+        return null;
+      }
     }
   }
   if (audioCtx && audioCtx.state === 'suspended') {

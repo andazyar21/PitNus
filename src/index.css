@@ -76,6 +76,11 @@ select option {
   color: var(--text);
 }
 
+.topbar-surface {
+  background-color: var(--bg);
+  background-color: color-mix(in srgb, var(--bg) 90%, transparent);
+}
+
 .font-display {
   font-family: var(--font-display);
 }

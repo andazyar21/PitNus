@@ -280,7 +280,9 @@ export function GamesWorkspace({
       setBuffer((b) => b.slice(0, -1));
       return;
     }
-    const isAltGr = e.getModifierState('AltGraph') || (e.ctrlKey && e.altKey);
+    const isAltGr =
+      (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) ||
+      (e.ctrlKey && e.altKey);
     if ((e.ctrlKey || e.metaKey) && !isAltGr) return;
     if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'AltGraph'].includes(e.key)) return;
 

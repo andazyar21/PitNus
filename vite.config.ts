@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
@@ -38,6 +39,12 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+    },
+    build: {
+      // Broad browser target for both 32-bit (x86) and 64-bit (x64) Windows PCs,
+      // including older Windows 7/8/8.1 browsers (Chrome/Edge 109, Firefox ESR 115).
+      target: ['es2019', 'chrome80', 'edge80', 'firefox78', 'safari13.1'],
+      cssTarget: 'chrome80',
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

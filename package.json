@@ -1,14 +1,26 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "PitNus Keyboard — Kurdish, Arabic, and English typing studio and keyboard tester desktop app",
+  "author": "Eng. Kaify",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "clean": "rm -rf dist server.js release",
+    "lint": "tsc --noEmit",
+    "desktop:start": "npm run build && electron .",
+    "desktop:build": "npm run build && electron-builder --win nsis --x64 --ia32",
+    "desktop:build:x64": "npm run build && electron-builder --win nsis --x64",
+    "desktop:build:x86": "npm run build && electron-builder --win nsis --ia32",
+    "desktop:build:portable": "npm run build && electron-builder --win portable --x64 --ia32",
+    "tauri:dev": "tauri dev",
+    "tauri:build:x64": "tauri build --target x86_64-pc-windows-msvc",
+    "tauri:build:x86": "tauri build --target i686-pc-windows-msvc",
+    "tauri:build:all": "npm run tauri:build:x64 && npm run tauri:build:x86"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

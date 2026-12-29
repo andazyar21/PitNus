@@ -23,9 +23,8 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header
-      className="no-print sticky top-0 z-30 border-b backdrop-blur-md"
+      className="no-print topbar-surface sticky top-0 z-30 border-b backdrop-blur-md"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--bg) 90%, transparent)',
         borderColor: 'var(--border)',
       }}
     >

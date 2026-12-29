@@ -443,7 +443,8 @@ export function TypingSession({
 
       // Skip shortcut combos with Ctrl/Meta unless AltGr
       const isAltGr =
-        e.getModifierState('AltGraph') || (e.ctrlKey && e.altKey);
+        (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) ||
+        (e.ctrlKey && e.altKey);
       if ((e.ctrlKey || e.metaKey) && !isAltGr) {
         return;
       }

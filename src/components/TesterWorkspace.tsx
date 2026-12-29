@@ -66,7 +66,9 @@ export function TesterWorkspace({
         return;
       }
       e.preventDefault();
-      const isAltGr = e.getModifierState('AltGraph') || (e.ctrlKey && e.altKey);
+      const isAltGr =
+        (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) ||
+        (e.ctrlKey && e.altKey);
       const output =
         preferences.inputMode === 'automap'
           ? getKeyOutput(layout, e.code, e.shiftKey, isAltGr) ?? e.key
